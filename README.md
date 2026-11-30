@@ -21,6 +21,7 @@ this repo holds the two circuit boards that bolt onto it, their documentation, a
 | `hardware/docs/<board>/` | Generated outputs: schematic PDF/PNG, face drawings, renders, BOM, STEP, `fab/` Gerbers + drill + pick-and-place. |
 | `hardware/tools/` | Scripts that generate the schematics, placement, routing and outputs. |
 | `firmware/` | PlatformIO firmware for board A (v0.1.0, compiles, not yet run on hardware) and a prebuilt image. |
+| `hardware/panel/` | Both boards combined in one 4-layer fabrication panel, with JLCPCB upload files. |
 | `cad/` | STEP models of both boards and how they sit in the probe. |
 | `docs/` | How it works, design notes, test plan, future work, pre-order checklist. |
 
@@ -40,6 +41,16 @@ this repo holds the two circuit boards that bolt onto it, their documentation, a
 
 Schematics: [board A](hardware/docs/probe_sensor_A/probe_sensor_A_schematic.pdf),
 [board B](hardware/docs/probe_power_B/probe_power_B_schematic.pdf).
+
+## Branding mock-up
+
+A silkscreen concept for the outer faces: "lemonzest" in Open Cherry with tightened spacing, the miniMonster
+logo, "WIRELESS TOUCH PROBE" and a revision mark. It is a rendering only (`hardware/mockup/`, made by
+`hardware/tools/silk_mockup.py`); the fabrication files do not carry it yet.
+
+| Board A | Board B |
+|---|---|
+| ![A branded](docs/images/probe_sensor_A_outer_branded.png) | ![B branded](docs/images/probe_power_B_outer_branded.png) |
 
 ## Read next
 

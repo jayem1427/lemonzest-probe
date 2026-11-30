@@ -4,6 +4,49 @@ Prepared 2026-11-29 from published fee tables and distributor prices. A real quo
 placement files uploaded to the fab's site under an account; that has not been done. Treat every number as
 an estimate to be replaced by the fab's own figure.
 
+## Update: one panel instead of two orders
+
+Both boards are now combined in one fabrication panel (`hardware/panel/`): 66.1 x 37.1 mm, 4-layer, 0.8 mm,
+board A and board B side by side in a frame with break-off tabs, tooling holes and fiducials. Board B is
+unchanged electrically; it simply gains two unused inner layers and 0.2 mm of thickness. Upload files are in
+`hardware/panel/jlcpcb/` (Gerber zip, BOM, placement).
+
+![Panel](images/panel_top.png)
+
+Bare-panel price read from JLCPCB's live calculator on 2026-11-29 (5 panels, 4-layer, 0.8 mm, "2 designs",
+"Panel by Customer", default finish):
+
+| Line | Price |
+|---|---|
+| Engineering fee | $25.00 |
+| Panel | $16.54 |
+| Surface finish | $5.10 |
+| Board | $1.60 |
+| **Bare panels, 5 pcs** | **$48.24** |
+| Shipping estimate (UPS Express Saver, duties paid) | $25.51 |
+
+The calculator greys out 0.4 and 0.6 mm for 4 layers, confirming 0.8 mm is JLCPCB's thinnest 4-layer board.
+It will not price assembly until the Gerber zip is uploaded, so the assembly lines below are still from the fee table:
+
+| Item | 5 panels (= 5 probes) | Basis |
+|---|---|---|
+| Bare panels | $48.24 | live calculator |
+| Assembly setup + stencils + handling + stencil storage, double-sided, one design | $87.40 | JLCPCB help page |
+| Part loading fees, 26 part types | $39 - $80 | $1.50 - $3.07 each |
+| Solder joints (251 per panel) | about $2 | $0.0016 per joint |
+| Components x 5 | about $85 | see below |
+| Shipping | $25.51 | live calculator |
+| **Estimated total** | **about $290 - $330, i.e. roughly $60 - $65 per probe** | |
+
+That is about $60 - $120 less than ordering the two boards separately (estimate below). The saving is smaller than
+first guessed because JLCPCB charges $41.54 in engineering and panel fees for a two-design panel.
+
+To turn this into a real quote: on the JLCPCB quote page choose 4 layers, 0.8 mm, Different Design = 2,
+Panel by Customer, upload `probe_panel_gerbers.zip`, switch on PCB Assembly (both sides, 5 pcs), then upload
+`probe_panel_bom.csv` and `probe_panel_cpl.csv` and confirm the part matches.
+
+## Original estimate: two separate orders
+
 ## What drives the cost
 
 - **Two separate designs**, so every fixed fee is paid twice.
