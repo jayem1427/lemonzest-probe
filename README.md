@@ -7,7 +7,9 @@ this repo holds the two circuit boards that bolt onto it, their documentation, a
 **Status: untested design.** Nothing here has been built or powered. Read
 [docs/pre-order-checklist.md](docs/pre-order-checklist.md) before ordering boards.
 
-![Boards placed on probe v218](docs/images/fusion_boards_in_probe.png)
+| Front (board A) | Back (board B) |
+|---|---|
+| ![Assembly, front](docs/images/fusion_assembly.png) | ![Assembly, back](docs/images/fusion_assembly_back.png) |
 
 ## What is here
 
@@ -31,7 +33,10 @@ this repo holds the two circuit boards that bolt onto it, their documentation, a
 | Stack | 4-layer, 0.8 mm | 2-layer, 0.6 mm |
 | Checks | ERC 0, DRC 0 unconnected | ERC 0, DRC 0 unconnected |
 
-![Board A outer face](docs/images/probe_sensor_A_outer_face.png)
+| | Outer face | Inner face |
+|---|---|---|
+| Board A | ![A outer](docs/images/fusion_board_A_outer.png) | ![A inner](docs/images/fusion_board_A_inner.png) |
+| Board B | ![B outer](docs/images/fusion_board_B_outer.png) | ![B inner](docs/images/fusion_board_B_inner.png) |
 
 Schematics: [board A](hardware/docs/probe_sensor_A/probe_sensor_A_schematic.pdf),
 [board B](hardware/docs/probe_power_B/probe_power_B_schematic.pdf).
