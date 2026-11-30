@@ -1,10 +1,76 @@
-# Assembly cost estimate (not a quote)
+# Assembly cost: JLCPCB quote and earlier estimates
 
 Prepared 2026-11-29 from published fee tables and distributor prices. A real quote needs the Gerber, BOM and
 placement files uploaded to the fab's site under an account; that has not been done. Treat every number as
 an estimate to be replaced by the fab's own figure.
 
-## Update: one panel instead of two orders
+## JLCPCB quote, 2026-11-29 (real, from the signed-in quote tool)
+
+5 panels = 5 probes. Both boards in one 4-layer, 0.8 mm customer panel (`hardware/panel/`), Standard assembly,
+both sides, every BOM line matched to a JLCPCB part. Nothing was added to the cart.
+
+| PCB | |
+|---|---|
+| Engineering fee | $25.00 |
+| Panel | $16.54 |
+| Surface finish (lead-free HASL) | $5.10 |
+| Board | $3.40 |
+| **PCB subtotal** | **$50.04** |
+
+| Assembly (Standard PCBA) | |
+|---|---|
+| Setup fee | $51.50 |
+| Stencil | $16.54 |
+| Panel | $51.50 |
+| Components (25 part types) | $63.51 |
+| Feeders loading fee | $38.75 |
+| SMT assembly | $2.87 |
+| PCB assembly fixture | $16.54 |
+| X-ray inspection | $8.25 |
+| Packaging | $0.50 |
+| **Assembly subtotal** | **$249.96** |
+
+| | |
+|---|---|
+| **Total, 3 - 4 day build** | **$300.00** ($60 per probe) |
+| Faster 2 - 3 day assembly | + $49.63 |
+| Shipping estimate (UPS Express Saver, duties paid, shown on the first page) | about $25.51 |
+| **Delivered, roughly** | **$326** |
+
+What the tool revealed:
+- **A $51.50 assembly "Panel" fee** is charged for a customer panel. It cancels most of the saving from combining the boards.
+- **JLCPCB adds its own edge rails.** Standard assembly needs every side over 70 mm, so the 66 x 37 mm panel becomes 76 x 71 mm. A panel that size could hold two probes; the fixed fees would then be shared by 10 probes.
+- **0.25 mm via holes cost about $37 extra** (they force a 4-wire test and higher-grade laminate). Board A's vias were changed to 0.3 mm holes (pads unchanged, checks still clean) so the quote above applies.
+- **0.6 mm is offered** for this 4-layer board once the file is loaded, so the thickness in `probe v218` is possible at JLCPCB after all. This quote is at 0.8 mm.
+- **X-ray inspection** is added automatically because of the leadless packages.
+
+Parts chosen in the tool (now written into `hardware/panel/jlcpcb/probe_panel_bom.csv`, so a re-upload matches by itself):
+
+| Part | JLCPCB # | Type | Cost for 5 panels |
+|---|---|---|---|
+| STM32L412KBU6 | C529439 | Extended | $25.97 |
+| MLX90393SLW-ABA-011-RE (10 pcs) | C2649492 | Extended | $20.02 |
+| LIS2DH12TR | C110926 | Extended | $4.45 |
+| MCP73831T-2ACI/OT | C424093 | Extended | $3.91 |
+| AO3400A (replaces DMN2075U, cheaper basic part) | C20917 | Basic | $2.18 |
+| IR LED IR19-21C/TR8 | C93768 | Extended | $1.83 |
+| USB-C TYPE-C-31-M-12 | C165948 | Extended | $0.94 |
+| XC6206P332MR | C5446 | Basic | $0.92 |
+| B3U-1000P type switch | C49234121 | Extended | $0.73 |
+| DW01A | C351410 | Extended | $0.48 |
+| Green LED KT-0603G | C12624 | Extended | $0.31 |
+| Red LED KT-0603R (also used as the charge LED) | C2286 | Basic | $0.15 |
+| MMBT3904 | C20526 | Basic | $0.10 |
+| Capacitors 100n / 1u / 4.7u / 22u | C1525 / C52923 / C23733 / C59461 | Basic | $1.21 |
+| Resistors 10k / 5.1k / 1M / 1k / 100k / 47k / 100R / 33R | C25744 / C25905 / C26083 / C11702 / C25741 / C25792 / C25076 / C23140 | Basic | $0.29 |
+
+Two substitutions were made to use stocked parts: AO3400A for the four DMN2075U transistors (same footprint and pinout),
+and a red LED for the orange charge indicator. Check both are acceptable before ordering.
+
+To reproduce: quote page -> upload `probe_panel_gerbers.zip` -> 4 layers, 0.8 mm, Different Design 2, Panel by Customer ->
+PCB Assembly on, Standard, Both Sides, 5 pcs -> NEXT -> upload `probe_panel_bom.csv` and `probe_panel_cpl.csv`.
+
+## Earlier estimate for the panel (superseded by the quote above)
 
 Both boards are now combined in one fabrication panel (`hardware/panel/`): 66.1 x 37.1 mm, 4-layer, 0.8 mm,
 board A and board B side by side in a frame with break-off tabs, tooling holes and fiducials. Board B is

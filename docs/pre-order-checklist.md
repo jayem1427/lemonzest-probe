@@ -12,7 +12,7 @@ Nothing here has been built. Work through this list before sending files to a fa
 8. **ERC** is clean on both schematics (0 violations).
 9. **Schematic style.** Each circuit is drawn with real wires and power symbols; named labels carry only the signals that run between blocks (SPI, chip selects, link pins). `hardware/tools/draw_sch.py` draws the sheets and checks every pin against the netlist the boards were routed from.
 10. **Sensor orientation.** U1/U2 are both rotated 270 deg on the inner face so the unused-pin side faces the tab edge; firmware must map the chip X/Y/Z axes to the probe axes accordingly.
-11. **Rules used.** Board A: 0.127 mm track/space, 0.45/0.25 mm vias. Board B: 0.15 mm track/space, 0.55/0.3 mm vias. Copper to edge 0.2 mm.
+11. **Rules used.** Board A: 0.127 mm track/space, 0.45/0.3 mm vias (0.3 mm holes avoid a JLCPCB surcharge). Board B: 0.15 mm track/space, 0.55/0.3 mm vias. Copper to edge 0.2 mm.
 12. **3D model.** The link/output holes show as pin headers in the STEP; they are bare wire holes.
 13. Mounting-hole courtyard overlaps in DRC are the M2 keep-out rings touching neighbours; screw heads (3.8 mm) clear all pads.
 14. **Battery polarity.** J2 on board B is marked B+ / B- on both silkscreens. Check the marking against the schematic (pad 1 = VBAT) on the first boards before soldering a cell.

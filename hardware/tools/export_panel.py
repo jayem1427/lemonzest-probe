@@ -13,13 +13,17 @@ os.makedirs(G, exist_ok=True)
 # parts that are NOT machine-placed: wire holes, pads, mechanical, panel features
 SKIP_PREFIX = ("H", "TP", "J", "KiKit", "FID", "REF")
 KEEP = ("A_J1",)  # the USB-C connector is placed
-LCSC = {"MLX90393SLW-ABA-011": "C2649492", "STM32L412KBU6": "C529439", "MCP73831T-2ACI/OT": "C424093"}
+LCSC = {"MLX90393SLW-ABA-011": "C2649492", "STM32L412KBU6": "C529439", "MCP73831T-2ACI/OT": "C424093",
+        "100n": "C1525", "1u": "C52923", "4u7": "C23733", "22u": "C59461", "RED": "C2286", "ORANGE": "C2286", "GREEN": "C12624",
+        "IR940": "C93768", "USB-C": "C165948", "10k": "C25744", "5k1": "C25905", "1M": "C26083", "1k": "C11702",
+        "100k": "C25741", "47k": "C25792", "100R": "C25076", "33R": "C23140", "ZERO": "C49234121", "LIS2DH12TR": "C110926",
+        "DMN2075U": "C20917", "MMBT3904": "C20526", "DW01A": "C351410", "XC6206P332MR": "C5446"}
 DESC = {"100n": "100nF 16V X7R 0402", "1u": "1uF 10V X5R 0402", "4u7": "4.7uF 6.3V X5R 0402", "22u": "22uF 6.3V X5R 0603",
         "10k": "10k 1% 0402", "5k1": "5.1k 1% 0402", "100k": "100k 1% 0402", "1M": "1M 1% 0402", "1k": "1k 1% 0402",
         "47k": "47k 1% 0402", "100R": "100R 1% 0402", "33R": "33R 1% 0603", "RED": "LED red 0603", "GREEN": "LED green 0603",
-        "ORANGE": "LED orange 0603", "IR940": "IR LED 940nm 0603 (e.g. IR19-21C/TR8)", "ZERO": "Omron B3U-1000P tact switch",
+        "ORANGE": "LED red 0603 (charge indicator; same part as RED)", "IR940": "IR LED 940nm 0603 (e.g. IR19-21C/TR8)", "ZERO": "Omron B3U-1000P tact switch",
         "USB-C": "USB-C 16P receptacle HRO TYPE-C-31-M-12 (or GCT USB4105)", "LIS2DH12TR": "LIS2DH12TR LGA-12",
-        "DW01A": "DW01A SOT-23-6", "XC6206P332MR": "XC6206P332MR SOT-23", "DMN2075U": "DMN2075U-7 SOT-23", "MMBT3904": "MMBT3904 SOT-23"}
+        "DW01A": "DW01A SOT-23-6", "XC6206P332MR": "XC6206P332MR SOT-23", "DMN2075U": "AO3400A SOT-23 (JLCPCB basic part, replaces DMN2075U)", "MMBT3904": "MMBT3904 SOT-23"}
 
 subprocess.run([CLI, "pcb", "export", "gerbers", "-o", G + os.sep, "-l",
                 "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts", PCB], capture_output=True)
