@@ -36,4 +36,4 @@ Two things fix that, and both are applied in `probe v218`:
 - **Materials**, for when the decals are off: gold on the pads and wordmark, dark bronze on the tracks, mask
   hidden, black board core.
 
-![Board A on the probe](../docs/images/fusion_assembly.png)
+![Board A on the probe](../docs/images/fusion_assembly_rev02.png)
