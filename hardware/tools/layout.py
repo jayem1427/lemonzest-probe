@@ -31,29 +31,31 @@ PLACE_A = {
  "SW1": (-9.95, 38.0, 90, F), "J3": (-5.0, 33.9, 0, Bk),
  "U2": (0, 29.0, 0, Bk), "U3": (0, 34.6, 0, Bk), "C5": (2.0, 29.0, 90, Bk), "C6": (2.0, 34.6, 90, Bk),
  "R2": (3.5, 28.2, 90, Bk), "R3": (4.6, 28.2, 90, Bk), "R6": (-3.5, 28.2, 90, Bk),
- "R4": (3.3, 34.6, 90, Bk), "R5": (4.4, 34.6, 90, Bk), "R7": (2.0, 36.6, 0, Bk),
+ "R4": (0.4, 41.0, 90, Bk), "R5": (1.5, 41.0, 90, Bk), "R7": (2.6, 41.0, 90, Bk),
  "C1": (-4.3, 38.2, 0, F), "C2": (-5.45, 42.3, 90, F), "C3": (-1.2, 45.0, 0, Bk),
  "R1": (-3.0, 37.6, 0, Bk), "C4": (-1.0, 37.6, 0, Bk), "R8": (-9.4, 40.2, 90, Bk),
- "R9": (2.8, 45.6, 0, Bk), "R10": (2.8, 44.4, 0, Bk), "C8": (2.8, 43.2, 0, Bk),
- "U4": (5.3, 33.6, 0, F), "C7": (5.3, 31.7, 0, F), "R11": (5.5, 39.6, 90, Bk), "R12": (5.5, 42.3, 90, Bk),
+ "U4": (6.7, 33.9, 0, Bk), "C7": (6.7, 35.6, 0, Bk), "R14": (6.6, 31.9, 0, Bk),
+ "R11": (5.5, 39.6, 90, Bk), "R12": (5.5, 42.3, 90, Bk),
  "D1": (-5.5, 30.5, 0, F), "D2": (-5.5, 32.0, 0, F), "R13": (-2.4, 30.6, 0, Bk), "R15": (-2.4, 31.7, 0, Bk),
- "Q1": (-4.5, 33.5, 0, F), "Q2": (-5.9, 33.5, 0, F), "R14": (-6.6, 30.6, 0, Bk), "R16": (-4.4, 30.6, 0, Bk),
  "D3": (-3.2, 46.4, 180, F), "D4": (0.8, 46.4, 0, F), "R17": (-3.2, 46.5, 0, Bk), "R18": (0.8, 46.5, 0, Bk),
  "Q3": (7.6, 38.6, 0, Bk), "R19": (9.0, 39.2, 90, Bk), "C10": (7.4, 44.2, 90, Bk),
+ # charger + power path (new in rev 0.3)
+ "U5": (3.4, 33.6, 0, F), "C11": (3.55, 35.5, 0, F), "R20": (5.15, 34.3, 90, F), "C15": (5.15, 32.25, 90, F),
+ "C16": (3.3, 30.9, 0, F),
+ "C12": (2.6, 36.0, 0, Bk), "C13": (3.9, 34.8, 0, Bk), "C14": (2.4, 32.7, 0, Bk),
+ "R9": (1.2, 37.5, 0, Bk), "R10": (1.2, 38.7, 0, Bk),
+ "U6": (-4.5, 36.5, 0, F), "C17": (-4.4, 35.1, 0, F), "R21": (-4.4, 33.8, 0, F),
 }
 PLACE_B = {
  "H1": (9.5, 31.97, 0, F), "H2": (9.5, 44.01, 0, F), "H3": (-9.5, 31.97, 0, F),
  "H4": (-6.8, 45.45, 0, F), "H5": (-6.9, 36.05, 0, F),
  "J1": (6.6, 45.49, 0, F, "origin"), "J2": (-10.2, 38.6, 90, F, "origin"), "J3": (1.0, 31.2, 90, F, "origin"),
- "U1": (-2.2, 44.6, 0, F), "C1": (-2.2, 46.5, 0, F), "C2": (-2.2, 42.7, 0, F), "R1": (-2.2, 41.6, 0, F),
- "D1": (2.2, 46.5, 0, F), "R2": (2.2, 45.3, 0, F),
- "U2": (-2.6, 38.6, 0, F), "R3": (-2.6, 39.9, 0, F), "C3": (-2.6, 37.3, 0, F),
+ "C1": (-7.6, 40.4, 0, F),
  "D2": (2.2, 43.4, 0, F), "D3": (2.2, 41.7, 0, F), "R4": (2.2, 40.0, 0, F), "R5": (2.2, 38.5, 0, F),
- "Q1": (2.0, 37.0, 0, F), "R6": (2.2, 35.9, 0, F), "C4": (-2.6, 35.6, 0, F),
- "D4": (2.2, 34.4, 0, F), "R7": (-2.6, 34.2, 0, F), "Q2": (-0.6, 34.3, 0, F), "R8": (-2.6, 33.0, 0, F),
+ "C4": (-2.6, 41.0, 0, F),
  "Q3": (4.4, 34.8, 0, F), "R9": (4.4, 36.0, 0, F),
- "U3": (-2.4, 41.8, 0, Bk), "L1": (0.7, 41.8, 0, Bk), "C5": (-2.4, 43.8, 0, Bk), "C6": (0.9, 43.8, 0, Bk),
 }
+BGA_VIAS = {"U5": ("D3",)}   # balls that cannot escape on the surface: via in pad, 0.3 mm pad / 0.15 mm drill
 VIA_IN_PAD = ()
 TO_EP = ()
 
@@ -113,6 +115,17 @@ def main(which):
             fp.Move(pcbnew.VECTOR2I(t.x - cx, t.y - cy))
         fp.Reference().SetVisible(False)
         fp.Value().SetVisible(False)
+    for ref, balls in (BGA_VIAS.items() if which == "A" else ()):
+        for pad in board.FindFootprintByReference(ref).Pads():
+            if pad.GetNumber() in balls:
+                v = pcbnew.PCB_VIA(board)
+                v.SetPosition(pad.GetPosition())
+                v.SetWidth(pcbnew.F_Cu, MM(0.3))
+                v.SetDrill(MM(0.15))
+                v.SetNetCode(pad.GetNetCode())
+                v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+                v.SetLocked(True)
+                board.Add(v)
     if which == "A":
         u1 = board.FindFootprintByReference("U1")
         c = u1.GetPosition()
@@ -152,7 +165,7 @@ def main(which):
     pro = path.replace(".kicad_pcb", ".kicad_pro")
     j = json.load(open(pro))
     r = j.setdefault("board", {}).setdefault("design_settings", {}).setdefault("rules", {})
-    r.update({"min_clearance": 0.1, "min_track_width": 0.1, "min_via_diameter": 0.45, "min_through_hole_diameter": 0.3,
+    r.update({"min_clearance": 0.1, "min_track_width": 0.1, "min_via_diameter": 0.3, "min_through_hole_diameter": 0.15,
               "min_copper_edge_clearance": 0.2, "min_via_annular_width": 0.075, "min_hole_to_hole": 0.25, "min_hole_clearance": 0.15})
     sev = j["board"]["design_settings"].setdefault("rule_severities", {})
     sev.update({"silk_overlap": "ignore", "silk_over_copper": "ignore", "silk_edge_clearance": "ignore", "lib_footprint_mismatch": "ignore", "lib_footprint_issues": "ignore"})

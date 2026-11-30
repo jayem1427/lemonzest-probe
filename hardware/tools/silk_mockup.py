@@ -9,7 +9,7 @@ CLI = r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 OUT = os.path.join(ROOT, "mockup")
 FONT = os.path.join(OUT, "assets", "OpenCherry-Regular.otf")
 PX = 0.025            # mm per artwork pixel
-REV = "REV 0.2"
+REV = "REV 0.3"
 
 
 def text_bitmap(s, cap_mm, tracking=-0.06):

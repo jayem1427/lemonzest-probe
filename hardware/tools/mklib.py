@@ -43,6 +43,16 @@ SYMS = [
     sym("MSPM0G3507_RHB", "Package_DFN_QFN:QFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm", "TI MSPM0G3507 Cortex-M0+ MCU, VQFN-32 (RHB) 5x5",
         "https://www.ti.com/lit/ds/symlink/mspm0g3507.pdf",
         [('PA0', '1', 'passive'), ('PA1', '2', 'passive'), ('NRST', '3', 'passive'), ('VDD', '4', 'passive'), ('VSS', '5', 'passive'), ('PA2', '6', 'passive'), ('PA3', '7', 'passive'), ('PA4', '8', 'passive'), ('PA5', '9', 'passive'), ('PA6', '10', 'passive'), ('PA7', '11', 'passive'), ('PA8', '12', 'passive'), ('PA9', '13', 'passive'), ('PA10', '14', 'passive'), ('PA11', '15', 'passive'), ('PA12', '16', 'passive')], [('VCORE', '32', 'passive'), ('PA27', '31', 'passive'), ('PA26', '30', 'passive'), ('PA25', '29', 'passive'), ('PA24', '28', 'passive'), ('PA23', '27', 'passive'), ('PA22', '26', 'passive'), ('PA21', '25', 'passive'), ('PA20/SWCLK', '24', 'passive'), ('PA19/SWDIO', '23', 'passive'), ('PA18', '22', 'passive'), ('PA17', '21', 'passive'), ('PA16', '20', 'passive'), ('PA15', '19', 'passive'), ('PA14', '18', 'passive'), ('PA13', '17', 'passive'), ('EP/VSS', '33', 'passive')], w=12.7),
+    sym("BQ25155", "ProbeFP:Texas_DSBGA-20_1.6x2.0mm_Layout4x5_P0.4mm", "TI BQ25155 1-cell linear charger, power path, 1.8 V LDO, ADC, DSBGA-20",
+        "https://www.ti.com/lit/ds/symlink/bq25155.pdf",
+        [("IN", "A1", "passive"), ("VINLS", "E4", "passive"), ("VIO", "E1", "passive"), ("SDA", "E2", "passive"), ("SCL", "E3", "passive"),
+         ("LP_N", "D3", "passive"), ("CE_N", "C2", "passive"), ("MR_N", "C1", "passive"), ("TS", "B4", "passive"), ("ADCIN", "C4", "passive")],
+        [("PMID", "A2", "passive"), ("PMID", "B2", "passive"), ("BAT", "A3", "passive"), ("BAT", "B3", "passive"), ("VDD", "D1", "passive"),
+         ("LSLDO", "D4", "passive"), ("INT_N", "D2", "passive"), ("PG_N", "B1", "passive"), ("NC", "C3", "passive"), ("GND", "A4", "passive")]),
+    sym("TPS7A02_DQN", "Package_SON:Texas_X2SON-4_1x1mm_P0.65mm", "TI TPS7A02 25 nA-Iq 200 mA LDO, X2SON-4 1x1",
+        "https://www.ti.com/lit/ds/symlink/tps7a02.pdf",
+        [("IN", "4", "passive"), ("EN", "3", "passive")],
+        [("OUT", "1", "passive"), ("GND", "2", "passive"), ("EP", "5", "passive")]),
     sym("TPS62840YBG", "Package_BGA:Texas_DSBGA-6_0.9x1.4mm_Layout2x3_P0.5mm", "TI TPS62840 60 nA-Iq buck converter, WCSP-6",
         "https://www.ti.com/lit/ds/symlink/tps62840.pdf",
         [("VIN", "B1", "passive"), ("EN", "C1", "passive"), ("VSET", "C2", "passive")],
@@ -50,7 +60,7 @@ SYMS = [
 ]
 
 
-def fp(name, desc, pads, body, crt, model=None, pin1=None):
+def fp(name, desc, pads, body, crt, model=None, pin1=None, rr=0.2):
     """pads: (num, x, y, w, h); body/crt: half sizes (x, y)."""
     u = lambda: str(uuid.uuid4())
     o = ['(footprint "%s" (version 20260206) (generator "pcbnew") (generator_version "10.0") (layer "F.Cu")' % name,
@@ -64,7 +74,7 @@ def fp(name, desc, pads, body, crt, model=None, pin1=None):
         o.append('\t(fp_circle (center %s %s) (end %s %s) (stroke (width 0.1) (type default)) (fill yes) (layer "F.SilkS") (uuid "%s"))'
                  % (pin1[0], pin1[1], pin1[0] + 0.05, pin1[1], u()))
     for num, x, y, w, h in pads:
-        o.append('\t(pad "%s" smd roundrect (at %s %s) (size %s %s) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.2) (uuid "%s"))' % (num, x, y, w, h, u()))
+        o.append('\t(pad "%s" smd roundrect (at %s %s) (size %s %s) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio %s) (uuid "%s"))' % (num, x, y, w, h, rr, u()))
     if model:
         path, sc, rot = model
         o.append('\t(model "%s" (offset (xyz 0 0 0)) (scale (xyz %s %s %s)) (rotate (xyz 0 0 %s)))' % (path, sc[0], sc[1], sc[2], rot))
@@ -86,6 +96,12 @@ FPS = {
         [("1", -0.325, -0.175, 0.25, 0.15), ("2", -0.325, 0.175, 0.25, 0.15), ("3", 0.325, 0, 0.25, 0.5)],
         (0.5, 0.3), (0.7, 0.5),
         (M3D + "/Package_DFN_QFN.3dshapes/Texas_PicoStar_DFN-3_0.69x0.60mm.step", (1.45, 1.0, 1.0), 0), pin1=(-0.8, -0.45)),
+    # TI YFP0020 DSBGA-20: 1.6 (x) x 2.0 (y), 4 columns x 5 rows at 0.4 pitch, A1 top-left, 0.22 mm NSMD lands
+    "Texas_DSBGA-20_1.6x2.0mm_Layout4x5_P0.4mm": fp(
+        "Texas_DSBGA-20_1.6x2.0mm_Layout4x5_P0.4mm", "TI DSBGA-20 YFP, 1.6x2.0 mm, 4x5 balls, pitch 0.4 mm (BQ25155)",
+        [("%s%d" % (row, col + 1), round(-0.6 + 0.4 * col, 2), round(-0.8 + 0.4 * i, 2), 0.22, 0.22) for i, row in enumerate("ABCDE") for col in range(4)],
+        (0.8, 1.0), (1.0, 1.2),
+        (M3D + "/Package_BGA.3dshapes/Texas_DSBGA-6_0.757x1.01mm_Layout2x3_P0.35mm.step", (2.1, 1.98, 1.0), 0), pin1=(-1.1, -1.2), rr=0.5),
 }
 
 os.makedirs(os.path.join(LIB, "ProbeFP.pretty"), exist_ok=True)

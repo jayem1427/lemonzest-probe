@@ -1,3 +1,7 @@
+# Review rounds
+
+Round 1 (rev 0.1 against the first review) is below; round 2 (rev 0.2 against k1's second review, and where the write-up contradicted itself) follows it.
+
 # How rev 0.1 stacked up against the review
 
 Rev 0.1 was designed on 2026-11-29 from the Discord thread alone. On 2026-11-30 k1 reviewed it in the channel and
@@ -79,3 +83,69 @@ probably run" toward "worth building more than once".
 
 Rev 0.2 lost things rev 0.1 had: working (if untested) firmware, a real JLCPCB quote, and parts that were all in
 JLCPCB stock. The MSPM0G3519 in QFN and the MLX90394 are not stocked there and must be ordered in.
+
+---
+
+# Round 2: k1's review of rev 0.2 (2026-11-30, 1:43 to 2:33 AM) and rev 0.3
+
+## What k1 asked for, and what rev 0.3 did
+
+| # | k1 | Rev 0.3 |
+|---|---|---|
+| 1 | Remove XB6042, TPS62840, MCP73831 and the battery-sense divider; add BQ25155 | Done |
+| 2 | Power all LEDs from PMID (stops over-discharge) | Done |
+| 3 | Power the magnetometers and their I2C pull-ups from the BQ25155 switched LDO | Done |
+| 4 | Add a fixed 1.8 V TPS7A02 (X2SON) from PMID to the MCU supply | Done |
+| 5 | Add an unfitted 0R from the BQ25155 1.8 V always-on rail to the MCU supply | Done (R21) |
+| 6 | MCU and accelerometer on the MCU supply | Done |
+| 7 | ACC_INT1: rely on the internal pull, keep an unfitted 100k | Done (R14) |
+| 8 | One FET for all four IR LEDs | Done |
+| 9 | Status LEDs: no FETs, PMID -> LED -> resistor -> pin, high-Vf blue | Done, blue and white. See the note below |
+| 10 | Remove LED_B from board B | Done |
+| 11 | Consider the BGA MSPM0 "if all the IO is at the edges (big big if)" | Not done: 0.35 mm pitch, NRST / PA1 / PA5 one row in |
+| 12 | "BGA with JLC costs a lot to x-ray" (said of the BQ25190) | Accepted cost: the BQ25155 he then chose is also chip-scale |
+
+One point where the arithmetic disagrees with the review: k1 said a red LED "is probably fine" for direct drive.
+With the LED fed from PMID (4.2 V) and the pin at 1.8 V, a red LED sees 2.4 V when "off" and needs only about
+1.5 V, so it would stay lit. Blue or white (about 2.3 V) is marginal on battery and may glow faintly on USB.
+This is raised as a question, not settled.
+
+One thing rev 0.3 does differently from the list: the charger has **its own I2C bus pulled up to the always-on
+rail**. If its bus were pulled up by the switched sensor rail (item 3 read literally for every bus), switching
+that rail off would also cut the only way to switch it back on.
+
+## Where the rev 0.2 write-up contradicted itself
+
+k1's comment at 1:59 AM was "its logic is inconsistent". He was right, and it was not the only case.
+
+1. **Chip-scale parts.** The BQ25190 was turned down as "a 30-ball chip-scale part" while the same design used a
+   chip-scale regulator (TPS62840) and 1.0 x 0.6 mm FETs. The package was not the real reason; the unverified
+   defaults were. (k1, 1:59 AM)
+2. **"Defaults were not verified"** was given as a reason not to use the part. Verifying them took one datasheet
+   read. That was a skipped check presented as a design decision.
+3. **Low power.** The write-up counted nanoamps for the regulator and then kept a divider drawing 300 nA, with
+   the note "k1 would likely object". Shipping something already expected to be rejected is not a decision.
+   (k1: "300nA is a metric shitload")
+4. **Fewer, smaller parts.** Five FETs, each with a pull-down, where two FETs and no pull-down network do the
+   same job; the IR signal alone had two FETs.
+5. **LED_B on board B** had no stated purpose beside a charge LED on the same board. (k1: "I don't know what
+   LED_B is")
+6. **Rule check.** The README said "rule check 0 errors" while the checklist listed leftover rule-check items.
+
+## Slips caught while making rev 0.3
+
+These were caught by a check before anything was pushed, which is the point of the new script:
+
+- The first rev 0.3 placement put the charger and its capacitors in the strip shopkeeper asked to keep clear
+  behind the sensors. Moved; the strip is now tested from the routed board.
+- The assembly BOM listed the new 2.2 uF capacitors as a 2.2 uH inductor, because the value "2u2" was still keyed
+  to the old regulator's inductor. Fixed; BOM descriptions are now compared with their footprints.
+- The BQ25155 was first assumed to have a pin for enabling its LDO. It does not (that is the BQ25150); the LDO is
+  I2C-only, which is what forces the separate charger bus.
+
+## Checks added
+
+`hardware/tools/checks.py` runs on the netlist and the generated files and writes
+[logic-checks.md](logic-checks.md). It applies every stated rule to every part: a rule that is not kept by the
+whole design is reported as "not claimed" and must not be used to reject an alternative. Run against the rev 0.2
+netlist it reports the duplicated IR FET and the chip-scale regulator.

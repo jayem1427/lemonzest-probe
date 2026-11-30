@@ -1,4 +1,4 @@
-"""Part list + intended netlist of the two probe boards, rev 0.2 (board A sensor, board B power).
+"""Part list + intended netlist of the two probe boards, rev 0.3 (board A sensor + power, board B battery/IR/output).
 draw_sch.py executes the block between the ROOT and BIG assignments and draws/verifies the schematics from it."""
 import os
 
@@ -15,7 +15,7 @@ LED = ("Device:LED", "LED_SMD:LED_0603_1608Metric")
 FET = ("Transistor_FET:CSD13380F3", "ProbeFP:Texas_FemtoFET_F4_1.0x0.6mm")   # symbol reused: 1 G, 2 S, 3 D
 MH = ("Mechanical:MountingHole", "MountingHole:MountingHole_2.2mm_M2")
 LINK = ("Connector_Generic:Conn_01x08", "Connector_PinHeader_1.27mm:PinHeader_1x08_P1.27mm_Vertical")
-LINKNETS = {"1": "VBUS", "2": "GND", "3": "VBAT", "4": "VDD", "5": "IR_TX", "6": "TRIG_OUT", "7": "LED_B", "8": "GND"}
+LINKNETS = {"1": "VBUS", "2": "GND", "3": "BAT", "4": "PMID", "5": "IR_K", "6": "TRIG_OUT", "7": "GND", "8": "GND"}
 
 
 def mlx(ref, n):
@@ -23,25 +23,28 @@ def mlx(ref, n):
             {"1": "SDA%d" % n, "2": "SCL%d" % n, "3": "GND", "4": "GND", "5": "MAG_PWR", "6": "MAG%d_INT" % n})
 
 
-def led(dref, rref, qref, pref, sig, colour):
-    k, a = sig + "_K", sig + "_A"
-    return [(R, rref, "10k", {"1": "VBAT", "2": a}), (LED, dref, colour, {"1": k, "2": a}),
-            (FET, qref, "CSD17381F4", {"1": sig, "2": "GND", "3": k}), (R, pref, "1M", {"1": sig, "2": "GND"})]
+def led(dref, rref, sig, colour):
+    """direct drive: PMID -> LED -> R -> MCU pin (pin low = on)."""
+    k = sig + "_K"
+    return [(LED, dref, colour, {"1": k, "2": "PMID"}), (R, rref, "10k", {"1": k, "2": sig})]
 
 
-def ir(d1, d2, r1, r2, q, rp, c):
-    return [(LED, d1, "IR940", {"1": "IR_K", "2": "IR_A1"}), (R6, r1, "33R", {"1": "VBAT", "2": "IR_A1"}),
-            (LED, d2, "IR940", {"1": "IR_K", "2": "IR_A2"}), (R6, r2, "33R", {"1": "VBAT", "2": "IR_A2"}),
-            (FET, q, "CSD17381F4", {"1": "IR_TX", "2": "GND", "3": "IR_K"}),
-            (R, rp, "100k", {"1": "IR_TX", "2": "GND"}), (C6, c, "22u", {"1": "VBAT", "2": "GND"})]
+def ir(d1, d2, r1, r2, c):
+    return [(LED, d1, "IR940", {"1": "IR_K", "2": "IR_A1"}), (R6, r1, "33R", {"1": "PMID", "2": "IR_A1"}),
+            (LED, d2, "IR940", {"1": "IR_K", "2": "IR_A2"}), (R6, r2, "33R", {"1": "PMID", "2": "IR_A2"}),
+            (C6, c, "22u", {"1": "PMID", "2": "GND"})]
 
 
 MCU = {  # MSPM0G3519 (or G3507) RHB-32 pin -> net
     "1": "SDA1", "2": "SCL1", "3": "NRST", "4": "VDD", "5": "GND", "33": "GND", "32": "VCORE",
     "18": "ACC_CS", "8": "MISO", "9": "MOSI", "10": "SCK",
-    "12": "TRIG_OUT", "13": "LED_B", "14": "IR_TX", "15": "MAG_PWR", "16": "MAG1_INT", "17": "MAG2_INT",
+    "11": "BQ_LP", "12": "TRIG_OUT", "13": "BQ_SDA", "14": "IR_TX", "15": "BQ_SCL", "16": "MAG1_INT", "17": "MAG2_INT",
     "19": "SCL2", "20": "SDA2", "21": "ACC_INT1", "22": "BTN_ZERO", "23": "SWDIO", "24": "SWCLK",
-    "25": "LED_R", "26": "LED_G", "29": "VBAT_SENSE"}
+    "25": "LED_1", "26": "LED_2"}
+
+BQ = {  # BQ25155 YFP-20 ball -> net.  C2 /CE, D2 /INT, B1 /PG, C3 NC, C4 ADCIN are left open on purpose
+    "A1": "VBUS", "A2": "PMID", "B2": "PMID", "A3": "BAT", "B3": "BAT", "A4": "GND", "B4": "BQ_TS",
+    "C1": "BQ_MR", "D1": "BQ_VDD", "D3": "BQ_LP", "D4": "MAG_PWR", "E1": "VDD", "E2": "BQ_SDA", "E3": "BQ_SCL", "E4": "PMID"}
 
 A = {  # group title -> [(kind, ref, value, nets)]
  "MCU": [
@@ -51,10 +54,20 @@ A = {  # group title -> [(kind, ref, value, nets)]
     (R, "R1", "47k", {"1": "VDD", "2": "NRST"}), (C, "C4", "10n", {"1": "NRST", "2": "GND"}),
     (("Switch:SW_Push", "Button_Switch_SMD:SW_SPST_B3U-1000P"), "SW1", "ZERO", {"1": "VDD", "2": "BTN_ZERO"}),
     (R, "R8", "100k", {"1": "BTN_ZERO", "2": "GND"}),
-    (R, "R9", "10M", {"1": "VBAT", "2": "VBAT_SENSE"}), (R, "R10", "4M7", {"1": "VBAT_SENSE", "2": "GND"}),
-    (C, "C8", "100n", {"1": "VBAT_SENSE", "2": "GND"}),
     (("Connector:Conn_ARM_SWD_TagConnect_TC2030-NL", "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical"), "J3", "TC2030-NL",
-     {"1": "VDD", "2": "SWDIO", "3": "NRST", "4": "SWCLK", "5": "GND"})],
+     {"1": "VDD", "2": "SWDIO", "3": "NRST", "4": "SWCLK", "5": "GND", "6": "BQ_MR"})],
+ "CHARGER + POWER PATH": [
+    (("ProbeLib:BQ25155", "ProbeFP:Texas_DSBGA-20_1.6x2.0mm_Layout4x5_P0.4mm"), "U5", "BQ25155YFPR", BQ),
+    (C6, "C11", "22u", {"1": "PMID", "2": "GND"}), (C, "C12", "1u", {"1": "VBUS", "2": "GND"}),
+    (C, "C13", "1u", {"1": "BAT", "2": "GND"}), (C, "C14", "2u2", {"1": "BQ_VDD", "2": "GND"}),
+    (C, "C15", "2u2", {"1": "MAG_PWR", "2": "GND"}), (C, "C16", "1u", {"1": "PMID", "2": "GND"}),
+    (R, "R20", "5k1", {"1": "BQ_TS", "2": "GND"}),
+    (R, "R9", "10k", {"1": "VDD", "2": "BQ_SDA"}), (R, "R10", "10k", {"1": "VDD", "2": "BQ_SCL"})],
+ "MCU SUPPLY": [
+    (("ProbeLib:TPS7A02_DQN", "Package_SON:Texas_X2SON-4_1x1mm_P0.65mm"), "U6", "TPS7A0218PDQNR",
+     {"1": "VDD", "2": "GND", "3": "PMID", "4": "PMID", "5": "GND"}),
+    (C, "C17", "1u", {"1": "PMID", "2": "GND"}),
+    (R, "R21", "0R DNP", {"1": "BQ_VDD", "2": "VDD"})],
  "MAGNETOMETERS": [
     mlx("U2", 1), mlx("U3", 2),
     (C, "C5", "100n", {"1": "MAG_PWR", "2": "GND"}), (C, "C6", "100n", {"1": "MAG_PWR", "2": "GND"}),
@@ -65,38 +78,27 @@ A = {  # group title -> [(kind, ref, value, nets)]
     (("Sensor_Motion:LIS2DE12", "Package_LGA:LGA-12_2x2mm_P0.5mm"), "U4", "LIS2DW12TR",
      {"1": "SCK", "2": "ACC_CS", "3": "MISO", "4": "MOSI", "5": "GND", "6": "GND", "7": "GND", "8": "GND",
       "9": "VDD", "10": "VDD", "12": "ACC_INT1"}),
-    (C, "C7", "100n", {"1": "VDD", "2": "GND"})],
+    (C, "C7", "100n", {"1": "VDD", "2": "GND"}),
+    (R, "R14", "100k DNP", {"1": "ACC_INT1", "2": "GND"})],
  "USB-C": [
     (("Connector:USB_C_Receptacle_USB2.0_16P", "Connector_USB:USB_C_Receptacle_G-Switch_GT-USB-7010ASV"), "J1", "GT-USB-7010ASV",
      {"A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "SH": "GND", "A4": "VBUS", "A9": "VBUS", "B4": "VBUS",
       "B9": "VBUS", "A5": "CC1", "B5": "CC2"}),
     (R, "R11", "5k1", {"1": "CC1", "2": "GND"}), (R, "R12", "5k1", {"1": "CC2", "2": "GND"})],
- "STATUS LEDS + IR TX": led("D1", "R13", "Q1", "R14", "LED_R", "RED") + led("D2", "R15", "Q2", "R16", "LED_G", "GREEN")
-    + ir("D3", "D4", "R17", "R18", "Q3", "R19", "C10"),
+ "STATUS LEDS + IR TX": led("D1", "R13", "LED_1", "BLUE") + led("D2", "R15", "LED_2", "WHITE")
+    + ir("D3", "D4", "R17", "R18", "C10")
+    + [(FET, "Q3", "CSD17381F4", {"1": "IR_TX", "2": "GND", "3": "IR_K"}), (R, "R19", "100k", {"1": "IR_TX", "2": "GND"})],
  "LINK + MOUNTING": [
     (LINK, "J2", "LINK", LINKNETS),
     (MH, "H1", "M2", {}), (MH, "H2", "M2", {}), (MH, "H3", "M2", {})],
 }
 
 B = {
- "CHARGER": [
-    (("ProbeLib:MCP73831_MC", "Package_DFN_QFN:DFN-8-1EP_3x2mm_P0.5mm_EP1.7x1.4mm"), "U1", "MCP73831T-2ACI/MC",
-     {"1": "VBUS", "2": "VBUS", "3": "VBAT", "4": "VBAT", "5": "CHG_N", "6": "GND", "8": "PROG", "9": "GND"}),
-    (R, "R1", "47k", {"1": "PROG", "2": "GND"}),
-    (C, "C1", "4u7", {"1": "VBUS", "2": "GND"}), (C, "C2", "4u7", {"1": "VBAT", "2": "GND"}),
-    (LED, "D1", "RED", {"1": "CHG_N", "2": "CHG_A"}), (R, "R2", "10k", {"1": "VBUS", "2": "CHG_A"})],
- "CELL PROTECTION": [
-    (("ProbeLib:XB6042", "Package_DFN_QFN:UDFN-4-1EP_1x1mm_P0.65mm_EP0.48x0.48mm"), "U2", "XB6042Q2SV",
-     {"1": "XB_VDD", "2": "BAT_N", "3": "BAT_N", "4": "GND", "5": "BAT_N"}),
-    (R, "R3", "100R", {"1": "VBAT", "2": "XB_VDD"}), (C, "C3", "100n", {"1": "XB_VDD", "2": "BAT_N"}),
+ "BATTERY": [
     (("Connector_Generic:Conn_01x02", "Connector_Wire:SolderWire-0.1sqmm_1x02_P3.6mm_D0.4mm_OD1mm"), "J2", "LIR1040",
-     {"1": "BAT_N", "2": "VBAT"})],
- "1V8 BUCK": [
-    (("ProbeLib:TPS62840YBG", "Package_BGA:Texas_DSBGA-6_0.9x1.4mm_Layout2x3_P0.5mm"), "U3", "TPS62840YBGR",
-     {"B1": "VBAT", "C1": "VBAT", "C2": "GND", "B2": "BUCK_SW", "A2": "VDD", "A1": "GND"}),
-    (L6, "L1", "2u2", {"1": "BUCK_SW", "2": "VDD"}),
-    (C, "C5", "4u7", {"1": "VBAT", "2": "GND"}), (C, "C6", "10u", {"1": "VDD", "2": "GND"})],
- "IR TX + STATUS LED": ir("D2", "D3", "R4", "R5", "Q1", "R6", "C4") + led("D4", "R7", "Q2", "R8", "LED_B", "GREEN"),
+     {"1": "GND", "2": "BAT"}),
+    (C, "C1", "1u", {"1": "BAT", "2": "GND"})],
+ "IR TX": ir("D2", "D3", "R4", "R5", "C4"),
  "WIRED TEST OUTPUT": [
     (FET, "Q3", "CSD17381F4", {"1": "TRIG_OUT", "2": "GND", "3": "PROBE_OD"}),
     (R, "R9", "100k", {"1": "TRIG_OUT", "2": "GND"}),

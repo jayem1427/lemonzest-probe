@@ -2,28 +2,25 @@
 
 ## Before the first build
 
-- Write rev 0.2 firmware (see [flashing.md](flashing.md)).
-- Work through [pre-order-checklist.md](pre-order-checklist.md).
-- Get a new JLCPCB quote: 6 layers, two probes per panel, new parts. The $300 quote on file is for rev 0.1.
+- Write rev 0.3 firmware (see [flashing.md](flashing.md)).
+- Work through [pre-order-checklist.md](pre-order-checklist.md), starting with the LED question for k1.
+- Get a new JLCPCB quote: 6 layers, via-in-pad, two probes per panel, new parts. The $300 quote on file is rev 0.1.
+- Update the Fusion model: `probe v218` still shows the rev 0.2 boards.
 - Decide the board finish and whether the gold wordmark goes into the fabrication files.
 - Choose a license.
 
-## From the review, not yet done
+## From the reviews, not yet done
 
-- **BQ25190** as a single charger / regulator / protector, as k1 proposed. Needs: its default rail states confirmed
-  from the register map so the MCU powers up unconfigured, a 0.4 mm-pitch ball fan-out, and I2C set-up code.
-- **SPI magnetometers.** k1 prefers SPI for speed and no pull-ups; the MLX90394 is I2C-only. Revisit if latency
-  measurements say so.
-- **Bring serial or debug pins to the Tag-Connect** (pad 6 is free) for logging without a debugger.
-- **Gate the battery-sense divider** or drop it.
-- **Radio.** Skipped on purpose. If phone diagnostics become interesting, the nRF52840 variant in
-  `hardware/archive/rev0.2-nrf52840/` is a starting point.
+- **BGA MSPM0** (k1, "big big if"): 0.35 mm pitch with NRST, PA1 and PA5 one row in. Left for the shrunk version.
+- **SPI magnetometers.** k1 prefers SPI; the MLX90394 is I2C-only.
+- **Wider power tracks** and a hand-tidied layout around the BQ25155.
+- **Serial or debug pins on a connector.** Tag-Connect pad 6 now carries the charger's /MR.
+- **Radio.** Skipped on purpose; the nRF52840 variant is in `hardware/archive/rev0.2-nrf52840/`.
 
-## Carried over from rev 0.1
+## Carried over
 
 - Analog Hall sensor plus comparator for a faster trigger path (Dan Mills).
 - IR receiver board and the code format (hit, alarm, low battery, ready).
 - ESD protection on external connections.
-- Shrink to the final size once the test mule proves the concept; this is where the remaining low-power work
-  (BQ25190, smaller MCU package) pays off.
-- Cost reduction: single-sided assembly, hand-soldering board B, larger batches.
+- Shrink to the final size once the test mule proves the concept.
+- Cost reduction: board B now has six parts and could be hand-soldered; larger batches.

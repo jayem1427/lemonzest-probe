@@ -11,7 +11,7 @@ if '(gr_text "B+"' not in t:
     add = ""
     for num, (x, y, net) in pos.items():
         add += '\t(gr_text "%s" (at %.3f %.3f 0) (layer "F.SilkS") (uuid "%s") (effects (font (size 0.8 0.8) (thickness 0.13))))\n' % (
-            "B+" if "VBAT" in net else "B-", x + 1.75, y, uuid.uuid4())
+            "B+" if "BAT" in net else "B-", x + 1.75, y, uuid.uuid4())
     i = t.rindex(")")
     open(p, "w", encoding="utf-8").write(t[:i] + add + t[i:])
     print("legend added")

@@ -1,6 +1,6 @@
 # Setup and use
 
-> **Rev 0.2 note.** This page was written for rev 0.1 and has not been fully revised. Differences that matter: the link is now 1 VBUS, 2 GND, 3 VBAT, 4 VDD (1.8 V), 5 IR_TX, 6 TRIG_OUT, 7 LED_B, 8 GND; the battery pads are square = B-, round = B+; USB-C only charges; the wired output is open-drain (same wiring as the old open-collector one); and every step that uses USB serial commands needs the rev 0.2 firmware, which does not exist yet.
+> **Rev 0.3 note.** This page was written for rev 0.1 and has not been fully revised. Differences that matter: the link is now 1 VBUS, 2 GND, 3 BAT, 4 PMID, 5 IR_K, 6 TRIG_OUT, 7 GND, 8 GND; the charger is on board A; there is no USB data, so settings and logs go through the debugger; the battery pads are square = B-, round = B+; a new cell leaves the charger in ship mode until USB is plugged in once.
 
 Everything here describes the intended procedure for an **unbuilt, untested** design. Follow
 [test-plan.md](test-plan.md) on the first unit rather than trusting these steps blindly.

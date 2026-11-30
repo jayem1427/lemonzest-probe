@@ -1,6 +1,6 @@
 # CAD
 
-- `probe_sensor_A_detailed.step`, `probe_power_B_detailed.step` - the rev 0.2 boards with black solder mask, pads, legend and the gold wordmark as geometry (larger files; use these for renders).
+- `probe_sensor_A_detailed.step`, `probe_power_B_detailed.step` - the rev 0.3 boards with black solder mask, pads, legend and the gold wordmark as geometry (larger files; use these for renders).
 - `probe_sensor_A.step`, `probe_power_B.step` - plain board models exported from KiCad, origin at the probe axis (board X = probe X, board Y = probe Z).
 - The probe mechanism itself (`probe v218`) is shopkeeper's design and is shared in the miniMonster automation Discord, channel `#lemonzest-probing-and-tool-setting`. It is not redistributed here.
 
@@ -27,6 +27,8 @@ and small-FET bodies are scaled stand-ins. The battery leads are not modelled; t
 
 A STEP import shows a flat black board: the solder mask becomes an opaque slab and the tracks disappear under it.
 Two things fix that, and both are applied in `probe v218`:
+
+The copy of `probe v218` on file still holds the rev 0.2 boards; the picture below is rev 0.2.
 
 - **Decals.** `hardware/mockup/decal/*.png` are board-only KiCad renders cropped exactly to each board outline
   (`hardware/tools/decal_img.py`). Each is applied as a decal on the matching face of the bare-board body, sized
