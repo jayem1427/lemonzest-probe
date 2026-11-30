@@ -2,21 +2,25 @@
 
 ## Before the first order
 
-- Verify the MLX90393 symbol pinout against the datasheet (drawn from memory).
+- Tie the MLX90393 N/C pins to ground in the next layout (datasheet recommendation).
 - Confirm the USB-C part and its edge offset; confirm IR LED part and footprint.
 - Decide the board A finish (avoid ENIG next to the sensors) and whether to source a 0.6 mm 4-layer board.
 - Human review of both layouts: the routing is autorouted and has not been inspected trace by trace. Check USB D+/D- length and pairing, return paths under the sensors, and decoupling placement at the MCU.
 - Add a license once agreed with shopkeeper.
 
-## Firmware (nothing exists yet)
+## Firmware (v0.1.0 exists, compiled but never run on hardware)
 
-- Board support: clocks (HSI48 + CRS for USB), SPI, EXTI, stop-mode wake from the accelerometer.
-- MLX90393 driver: burst or triggered single-axis mode, both sensors started from the shared TRIG line.
-- Trigger logic: ratio (A - B) / (A + B), baseline tracking, threshold with hysteresis, debounce, over-travel alarm from the third axis.
-- "Zero" button: re-baseline on demand.
-- Outputs: NPN line for the wired test, then a coded IR frame.
-- USB: DFU update, plus a CDC stream of raw sensor data for the Stage 3 measurements.
-- Power: sleep policy, "ignore magazine motion" filter discussed in the channel, low-battery indication.
+Done in `firmware/`: sensor driver, differential trigger with drift tracking, zero button, over-travel alarm, NPN output, LEDs, sleep and motion wake, USB commands, settings in flash, jump to the USB bootloader.
+
+Still to do:
+- First run on hardware and fixes that follows from it (test plan stages 2 - 3).
+- Synchronous start of both sensors through the shared TRIG pin (today they are started one SPI command apart).
+- Faster sampling: burst mode or single-axis mode once the sensitive axis is known.
+- Temperature compensation using the sensors' temperature channel and the (A - B) / (A + B) ratio.
+- Thresholds in microns after the sensitivity is measured.
+- A real IR protocol (the current bursts are a placeholder) and the receiver.
+- Smarter wake logic: ignore tool-magazine motion as discussed in the channel.
+- Low-battery warning and a fuel estimate.
 
 ## Electronics, next revision
 

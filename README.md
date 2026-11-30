@@ -18,6 +18,7 @@ this repo holds the two circuit boards that bolt onto it, their documentation, a
 | `hardware/lib/` | Project symbol library (MLX90393). |
 | `hardware/docs/<board>/` | Generated outputs: schematic PDF/PNG, face drawings, renders, BOM, STEP, `fab/` Gerbers + drill + pick-and-place. |
 | `hardware/tools/` | Scripts that generate the schematics, placement, routing and outputs. |
+| `firmware/` | PlatformIO firmware for board A (v0.1.0, compiles, not yet run on hardware) and a prebuilt image. |
 | `cad/` | STEP models of both boards and how they sit in the probe. |
 | `docs/` | How it works, design notes, test plan, future work, pre-order checklist. |
 
@@ -40,8 +41,10 @@ Schematics: [board A](hardware/docs/probe_sensor_A/probe_sensor_A_schematic.pdf)
 1. [docs/how-it-works.md](docs/how-it-works.md) - how the probe triggers and what limits its accuracy.
 2. [docs/design-notes.md](docs/design-notes.md) - which Discord requirements drove which design choice, pin map, board link.
 3. [docs/pre-order-checklist.md](docs/pre-order-checklist.md) - what must be verified before fabrication.
-4. [docs/test-plan.md](docs/test-plan.md) - bring-up and measurement plan.
-5. [docs/future-work.md](docs/future-work.md) - open items and next revisions.
+4. [docs/flashing.md](docs/flashing.md) - building and flashing the firmware.
+5. [docs/setup-and-use.md](docs/setup-and-use.md) - assembly, battery, wiring to the machine, thresholds, daily use.
+6. [docs/test-plan.md](docs/test-plan.md) - bring-up and measurement plan.
+7. [docs/future-work.md](docs/future-work.md) - open items and next revisions.
 
 ## Credits and license
 

@@ -15,6 +15,8 @@ Import each STEP into the probe assembly, then apply (STEP coordinates u, v, w i
 The inner face of each board lands on the standoff faces at Y = -7.4 mm and Y = +7.4 mm.
 The two magnetometers land on the placeholder chips at Z = 29.0 and 34.6 mm.
 
-Notes on the models: the USB-C connector has no 3D body, and the link and output holes appear as pin headers (they are bare wire holes).
+Notes on the models: the link and output holes appear as pin headers (they are bare wire holes). The battery leads are not modelled; they solder into J2 on board B (marked B+ / B-).
+
+![Board A with USB-C](../docs/images/fusion_board_A_usb.png)
 
 ![Board A on the probe](../docs/images/fusion_board_A_front.png)
