@@ -43,10 +43,9 @@ if mode == "clean":
 
 board = pcbnew.LoadBoard(path)
 if not [z for z in board.Zones() if z.GetLayer() == pcbnew.F_Cu]:
-    gnd = board.GetNetcodeFromNetname("/GND")
-    plan = [(pcbnew.F_Cu, gnd), (pcbnew.B_Cu, gnd)]
-    if sys.argv[1] == "A":
-        plan += [(pcbnew.In1_Cu, gnd), (pcbnew.In2_Cu, board.GetNetcodeFromNetname("/+3V3"))]
+    gnd = board.GetNetcodeFromNetname("GND")
+    assert gnd > 0, "GND net not found"
+    plan = [(l, gnd) for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu)]
     for layer, net in plan:
         z = pcbnew.ZONE(board)
         z.SetLayer(layer)
@@ -55,14 +54,18 @@ if not [z for z in board.Zones() if z.GetLayer() == pcbnew.F_Cu]:
         o.NewOutline()
         for x, y in ((86, 88), (114, 88), (114, 112), (86, 112)):
             o.Append(MM(x), MM(y))
-        z.SetLocalClearance(MM(0.2))
-        z.SetMinThickness(MM(0.15))
+        z.SetLocalClearance(MM(0.15))
+        z.SetMinThickness(MM(0.12))
         z.SetThermalReliefGap(MM(0.2))
         z.SetThermalReliefSpokeWidth(MM(0.25))
         z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
         board.Add(z)
     pcbnew.SaveBoard(path, board)
     print("zones added")
+_t = open(path, encoding="utf-8").read()
+_t2 = _t.replace("USB_C_Receptacle_G-Switch_GT-USB-7010ASV.step", "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal.step")
+if _t2 != _t:
+    open(path, "w", encoding="utf-8").write(_t2)
 subprocess.run([CLI, "pcb", "drc", "--refill-zones", "--save-board", "--format", "json", "-o",
                 os.path.join(ROOT, name, "drc.json"), path], capture_output=True)
 print("zones filled")

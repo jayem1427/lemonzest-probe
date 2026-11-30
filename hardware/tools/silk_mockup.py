@@ -9,7 +9,7 @@ CLI = r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 OUT = os.path.join(ROOT, "mockup")
 FONT = os.path.join(OUT, "assets", "OpenCherry-Regular.otf")
 PX = 0.025            # mm per artwork pixel
-REV = "REV 0.1"
+REV = "REV 0.2"
 
 
 def text_bitmap(s, cap_mm, tracking=-0.06):
@@ -59,17 +59,17 @@ SILK = ("F.SilkS",)
 ART = {
     "probe_sensor_A": [  # (kind, text, cap height mm, u, v, rot90, layers)
         ("text", "lemonzest", 1.8, 0.0, 28.05, False, GOLD),
-        ("text", "SENSOR", 0.8, 0.35, 34.6, False, SILK),
-        ("text", REV, 0.8, 0.35, 33.2, False, SILK),
+        ("text", "SENSOR", 0.8, 1.0, 34.6, False, SILK),
+        ("text", REV, 0.8, 1.0, 33.3, False, SILK),
     ],
     "probe_power_B": [
         ("text", "WIRELESS", 0.8, -4.6, 31.6, False, SILK),
         ("text", "TOUCH PROBE", 0.8, -4.0, 30.45, False, SILK),
-        ("text", REV, 0.8, 5.7, 33.2, True, SILK),
+        ("text", REV, 0.8, 6.4, 33.0, True, SILK),
     ],
 }
-STACK = {"probe_sensor_A": [("F.Cu", 0.035), ("prepreg", 0.1), ("In1.Cu", 0.0175), ("core", 0.475), ("In2.Cu", 0.0175), ("prepreg", 0.1), ("B.Cu", 0.035)],
-         "probe_power_B": [("F.Cu", 0.035), ("core", 0.51), ("B.Cu", 0.035)]}
+SIX = [("F.Cu", 0.035), ("prepreg", 0.1), ("In1.Cu", 0.0175), ("core", 0.15), ("In2.Cu", 0.0175), ("prepreg", 0.13), ("In3.Cu", 0.0175), ("core", 0.15), ("In4.Cu", 0.0175), ("prepreg", 0.1), ("B.Cu", 0.035)]
+STACK = {"probe_sensor_A": SIX, "probe_power_B": SIX}
 
 
 def stackup(name):

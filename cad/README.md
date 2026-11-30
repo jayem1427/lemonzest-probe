@@ -1,7 +1,7 @@
 # CAD
 
-- `probe_sensor_A_detailed.step`, `probe_power_B_detailed.step` - the same boards with black solder mask, pads, legend and the gold wordmark as geometry (larger files; use these for renders).
-- `probe_sensor_A.step`, `probe_power_B.step` - board models exported from KiCad, origin at the probe axis (board X = probe X, board Y = probe Z).
+- `probe_sensor_A_detailed.step`, `probe_power_B_detailed.step` - the rev 0.2 boards with black solder mask, pads, legend and the gold wordmark as geometry (larger files; use these for renders).
+- `probe_sensor_A.step`, `probe_power_B.step` - plain board models exported from KiCad, origin at the probe axis (board X = probe X, board Y = probe Z).
 - The probe mechanism itself (`probe v218`) is shopkeeper's design and is shared in the miniMonster automation Discord, channel `#lemonzest-probing-and-tool-setting`. It is not redistributed here.
 
 ## Placing the boards in the probe model
@@ -16,8 +16,11 @@ Import each STEP into the probe assembly, then apply (STEP coordinates u, v, w i
 The inner face of each board lands on the standoff faces at Y = -7.4 mm and Y = +7.4 mm.
 The two magnetometers land on the placeholder chips at Z = 29.0 and 34.6 mm.
 
-Notes on the models: the link and output holes appear as pin headers (they are bare wire holes). The battery leads are not modelled; they solder into J2 on board B (marked B+ / B-).
+Both boards are 0.8 mm thick. Board B was 0.6 mm in `probe v218`, so its outer face sits 0.2 mm further toward
+the battery clip.
 
-![Board A with USB-C](../docs/images/fusion_board_A_usb.png)
+Notes on the models: the link and output holes appear as pin headers (they are bare wire holes). The magnetometer
+and small-FET bodies are scaled stand-ins. The battery leads are not modelled; they solder into J2 on board B
+(square pad B-, round pad B+).
 
-![Board A on the probe](../docs/images/fusion_board_A_front.png)
+![Board A on the probe](../docs/images/fusion_assembly.png)

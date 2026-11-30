@@ -12,21 +12,24 @@ os.makedirs(G, exist_ok=True)
 
 # parts that are NOT machine-placed: wire holes, pads, mechanical, panel features
 SKIP_PREFIX = ("H", "TP", "J", "KiKit", "FID", "REF")
-KEEP = ("A_J1",)  # the USB-C connector is placed
-LCSC = {"MLX90393SLW-ABA-011": "C2649492", "STM32L412KBU6": "C529439", "MCP73831T-2ACI/OT": "C424093",
-        "100n": "C1525", "1u": "C52923", "4u7": "C23733", "22u": "C59461", "RED": "C2286", "ORANGE": "C2286", "GREEN": "C12624",
-        "IR940": "C93768", "USB-C": "C165948", "10k": "C25744", "5k1": "C25905", "1M": "C26083", "1k": "C11702",
-        "100k": "C25741", "47k": "C25792", "100R": "C25076", "33R": "C23140", "ZERO": "C49234121", "LIS2DH12TR": "C110926",
-        "DMN2075U": "C20917", "MMBT3904": "C20526", "DW01A": "C351410", "XC6206P332MR": "C5446"}
-DESC = {"100n": "100nF 16V X7R 0402", "1u": "1uF 10V X5R 0402", "4u7": "4.7uF 6.3V X5R 0402", "22u": "22uF 6.3V X5R 0603",
-        "10k": "10k 1% 0402", "5k1": "5.1k 1% 0402", "100k": "100k 1% 0402", "1M": "1M 1% 0402", "1k": "1k 1% 0402",
-        "47k": "47k 1% 0402", "100R": "100R 1% 0402", "33R": "33R 1% 0603", "RED": "LED red 0603", "GREEN": "LED green 0603",
-        "ORANGE": "LED red 0603 (charge indicator; same part as RED)", "IR940": "IR LED 940nm 0603 (e.g. IR19-21C/TR8)", "ZERO": "Omron B3U-1000P tact switch",
-        "USB-C": "USB-C 16P receptacle HRO TYPE-C-31-M-12 (or GCT USB4105)", "LIS2DH12TR": "LIS2DH12TR LGA-12",
-        "DW01A": "DW01A SOT-23-6", "XC6206P332MR": "XC6206P332MR SOT-23", "DMN2075U": "AO3400A SOT-23 (JLCPCB basic part, replaces DMN2075U)", "MMBT3904": "MMBT3904 SOT-23"}
+KEEP = ("J1",)  # on board A the USB-C connector J1 is placed
+LCSC = {"LIS2DW12TR": "C189624", "CSD17381F4": "C2869182", "MCP73831T-2ACI/MC": "C411870", "XB6042Q2SV": "C2759999",
+        "TPS62840YBGR": "C2071139", "GT-USB-7010ASV": "C2988369", "2u2": "C98327",
+        "100n": "C1525", "4u7": "C23733", "22u": "C59461", "RED": "C2286", "GREEN": "C12624", "IR940": "C93768",
+        "10k": "C25744", "5k1": "C25905", "1M": "C26083", "100k": "C25741", "47k": "C25792", "100R": "C25076", "33R": "C23140",
+        "ZERO": "C49234121"}
+DESC = {"100n": "100nF 16V X7R 0402", "4u7": "4.7uF 6.3V X5R 0402", "22u": "22uF 6.3V X5R 0603", "10u": "10uF 6.3V X5R 0402",
+        "470n": "470nF 10V X5R 0402", "10n": "10nF 16V X7R 0402", "2u2": "2.2uH 0603 power inductor (MPL1608S2R2MHT)",
+        "10k": "10k 1% 0402", "5k1": "5.1k 1% 0402", "100k": "100k 1% 0402", "1M": "1M 1% 0402", "47k": "47k 1% 0402",
+        "100R": "100R 1% 0402", "33R": "33R 1% 0603", "4k7": "4.7k 1% 0402", "10M": "10M 1% 0402", "4M7": "4.7M 1% 0402",
+        "RED": "LED red 0603", "GREEN": "LED green 0603", "IR940": "IR LED 940nm 0603 (IR19-21C/TR8)", "ZERO": "B3U-1000P type tact switch",
+        "MSPM0G3519SRHBR": "TI MSPM0G3519SRHBR VQFN-32 (not in JLCPCB stock - order from TI; MSPM0G3507SRHBR C20618748 is pin-compatible)",
+        "MLX90394RLD-AAA-000": "Melexis MLX90394RLD-AAA-000-RE UTDFN-6 (not in JLCPCB stock - global sourcing / consign)",
+        "LIS2DW12TR": "LIS2DW12TR LGA-12", "CSD17381F4": "TI CSD17381F4 FemtoFET 1.0x0.6", "MCP73831T-2ACI/MC": "MCP73831T-2ACI/MC DFN-8 2x3",
+        "XB6042Q2SV": "XB6042Q2SV DFN1x1-4", "TPS62840YBGR": "TPS62840YBGR WCSP-6", "GT-USB-7010ASV": "G-Switch GT-USB-7010ASV USB-C 16P"}
 
 subprocess.run([CLI, "pcb", "export", "gerbers", "-o", G + os.sep, "-l",
-                "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts", PCB], capture_output=True)
+                "F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts", PCB], capture_output=True)
 subprocess.run([CLI, "pcb", "export", "drill", "-o", G + os.sep, PCB], capture_output=True)
 with zipfile.ZipFile(os.path.join(OUT, "probe_panel_gerbers.zip"), "w", zipfile.ZIP_DEFLATED) as z:
     for f in sorted(os.listdir(G)):
@@ -40,7 +43,8 @@ cpl = []
 for fp in sorted(board.GetFootprints(), key=lambda f: f.GetReference()):
     ref = fp.GetReference()
     base = ref.split("_", 1)[1] if "_" in ref else ref
-    if ref not in KEEP and (base.startswith(SKIP_PREFIX) or ref.startswith(SKIP_PREFIX)):
+    keep = base in KEEP and ref.split("_", 1)[0].endswith("A")
+    if not keep and (base.startswith(SKIP_PREFIX) or ref.startswith(SKIP_PREFIX)):
         continue
     val = fp.GetValue()
     pkg = str(fp.GetFPID().GetLibItemName())

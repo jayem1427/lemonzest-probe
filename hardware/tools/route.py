@@ -42,19 +42,26 @@ calls = os.path.join(d, "_calls.json")
 json.dump([{"name": "open_board", "arguments": {"boardPath": pcb}}, {"name": "export_dsn", "arguments": {"boardPath": pcb, "outputPath": dsn}}], open(calls, "w"))
 subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "kc.py"), "call", calls, "10"], capture_output=True)
 t = open(dsn).read()
+for _l in ("In1.Cu", "In4.Cu"):
+    t = re.sub(r"(\(layer %s\s+\(type )signal" % re.escape(_l), r"\g<1>power", t)
 i = t.index("(boundary")
 j = t.index("(path pcb 0", i)
 k = t.index(")", j)
 t = t[:j] + "(path pcb 0  " + path + t[k:]
 open(dsn, "w").write(t)
-if os.path.exists(ses):
-    os.remove(ses)
-log = open(os.path.join(d, "fr.log"), "w")
-try:
-    subprocess.run(["java", "-jar", os.path.expanduser("~/.kicad-mcp/freerouting-1.9.0.jar"), "-de", dsn, "-do", ses, "-mp", passes, "-mt", "1"],
-                   stdout=log, stderr=subprocess.STDOUT, timeout=540)
-except subprocess.TimeoutExpired:
-    print("router timeout")
+TRY_S = int(os.environ.get("ROUTE_TIMEOUT", "120"))
+for attempt in range(4):
+    if os.path.exists(ses):
+        os.remove(ses)
+    log = open(os.path.join(d, "fr.log"), "w")
+    try:
+        subprocess.run(["java", "-jar", os.path.expanduser("~/.kicad-mcp/freerouting-1.9.0.jar"), "-de", dsn, "-do", ses, "-mp", passes, "-mt", "1",
+                        "-dct", "0", "-oit", "1"], stdout=log, stderr=subprocess.STDOUT, timeout=TRY_S)
+    except subprocess.TimeoutExpired:
+        print("router attempt %d hung past %d s, retrying" % (attempt + 1, TRY_S))
+    log.close()
+    if os.path.exists(ses):
+        break
 if not os.path.exists(ses):
     print("no SES produced")
     sys.exit(1)

@@ -1,225 +1,114 @@
 (kicad_symbol_lib
   (version 20241209)
-  (generator "kicad-mcp")
+  (generator "probe-mklib")
   (generator_version "9.0")
-  (symbol "MLX90393"
-    (exclude_from_sim no)
-    (in_bom yes)
-    (on_board yes)
-    (property "Reference" "U"
-      (at 2.54 0 0)
-      (effects
-        (font (size 1.27 1.27))
-      )
+  (symbol "MLX90394" (exclude_from_sim no) (in_bom yes) (on_board yes)
+    (property "Reference" "U" (at 0 7.62 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "MLX90394" (at 0 10.16 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ProbeFP:Melexis_UTDFN-6_1.5x2mm_P0.5mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Datasheet" "https://www.melexis.com/en/product/MLX90394" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Description" "Melexis MLX90394 3-axis magnetometer, I2C, 1.7-3.6 V, UTDFN-6 1.5x2" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (symbol "MLX90394_0_1" (rectangle (start -10.16 5.08) (end 10.16 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
+    (symbol "MLX90394_1_1"
+      (pin bidirectional line (at -12.7 2.54 0) (length 2.54) (name "SDA" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+      (pin input line (at -12.7 0.0 0) (length 2.54) (name "SCL" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+      (pin bidirectional line (at -12.7 -2.54 0) (length 2.54) (name "INTB" (effects (font (size 1.27 1.27)))) (number "6" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 12.7 2.54 180) (length 2.54) (name "VDD" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 12.7 0.0 180) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 12.7 -2.54 180) (length 2.54) (name "NC/GND" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
     )
-    (property "Value" "MLX90393"
-      (at 0 -2.54 0)
-      (effects
-        (font (size 1.27 1.27))
-      )
+  )
+  (symbol "XB6042" (exclude_from_sim no) (in_bom yes) (on_board yes)
+    (property "Reference" "U" (at 0 7.62 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "XB6042" (at 0 10.16 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Package_DFN_QFN:UDFN-4-1EP_1x1mm_P0.65mm_EP0.48x0.48mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Datasheet" "https://www.lcsc.com/product-detail/C2759999.html" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Description" "XySemi XB6042 one-cell Li-ion protection with integrated switch, DFN1x1-4" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (symbol "XB6042_0_1" (rectangle (start -10.16 5.08) (end 10.16 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
+    (symbol "XB6042_1_1"
+      (pin passive line (at -12.7 2.54 0) (length 2.54) (name "VDD" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -12.7 0.0 0) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -12.7 -2.54 0) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 12.7 2.54 180) (length 2.54) (name "VM" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 12.7 0.0 180) (length 2.54) (name "EP" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27)))))
     )
-    (property "Footprint" "Package_DFN_QFN:QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm"
-      (at 0 -5.08 0)
-      (effects
-        (font (size 1.27 1.27))
-      )
-      (hide yes)
+  )
+  (symbol "MCP73831_MC" (exclude_from_sim no) (in_bom yes) (on_board yes)
+    (property "Reference" "U" (at 0 10.16 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "MCP73831_MC" (at 0 12.7 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Package_DFN_QFN:DFN-8-1EP_3x2mm_P0.5mm_EP1.7x1.4mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001984g.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Description" "Microchip MCP73831 Li-ion charger, DFN-8 2x3" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (symbol "MCP73831_MC_0_1" (rectangle (start -10.16 7.62) (end 10.16 -7.62) (stroke (width 0.254) (type default)) (fill (type background))))
+    (symbol "MCP73831_MC_1_1"
+      (pin passive line (at -12.7 5.08 0) (length 2.54) (name "VDD" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -12.7 2.54 0) (length 2.54) (name "VDD" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -12.7 0.0 0) (length 2.54) (name "PROG" (effects (font (size 1.27 1.27)))) (number "8" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -12.7 -2.54 0) (length 2.54) (name "VSS" (effects (font (size 1.27 1.27)))) (number "6" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 12.7 5.08 180) (length 2.54) (name "VBAT" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 12.7 2.54 180) (length 2.54) (name "VBAT" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 12.7 0.0 180) (length 2.54) (name "STAT" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 12.7 -2.54 180) (length 2.54) (name "EP" (effects (font (size 1.27 1.27)))) (number "9" (effects (font (size 1.27 1.27)))))
+      (pin no_connect line (at 12.7 -5.08 180) (length 2.54) (name "NC" (effects (font (size 1.27 1.27)))) (number "7" (effects (font (size 1.27 1.27)))))
     )
-    (property "Datasheet" "https://www.melexis.com/en/documents/documentation/datasheets/datasheet-mlx90393"
-      (at 0 -7.62 0)
-      (effects
-        (font (size 1.27 1.27))
-      )
-      (hide yes)
+  )
+  (symbol "MSPM0G3507_RHB" (exclude_from_sim no) (in_bom yes) (on_board yes)
+    (property "Reference" "U" (at 0 25.4 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "MSPM0G3507_RHB" (at 0 27.939999999999998 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Package_DFN_QFN:QFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Datasheet" "https://www.ti.com/lit/ds/symlink/mspm0g3507.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Description" "TI MSPM0G3507 Cortex-M0+ MCU, VQFN-32 (RHB) 5x5" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (symbol "MSPM0G3507_RHB_0_1" (rectangle (start -12.7 22.86) (end 12.7 -22.86) (stroke (width 0.254) (type default)) (fill (type background))))
+    (symbol "MSPM0G3507_RHB_1_1"
+      (pin passive line (at -15.239999999999998 20.32 0) (length 2.54) (name "PA0" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 17.78 0) (length 2.54) (name "PA1" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 15.24 0) (length 2.54) (name "NRST" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 12.7 0) (length 2.54) (name "VDD" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 10.16 0) (length 2.54) (name "VSS" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 7.620000000000001 0) (length 2.54) (name "PA2" (effects (font (size 1.27 1.27)))) (number "6" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 5.08 0) (length 2.54) (name "PA3" (effects (font (size 1.27 1.27)))) (number "7" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 2.539999999999999 0) (length 2.54) (name "PA4" (effects (font (size 1.27 1.27)))) (number "8" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 0.0 0) (length 2.54) (name "PA5" (effects (font (size 1.27 1.27)))) (number "9" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 -2.539999999999999 0) (length 2.54) (name "PA6" (effects (font (size 1.27 1.27)))) (number "10" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 -5.079999999999998 0) (length 2.54) (name "PA7" (effects (font (size 1.27 1.27)))) (number "11" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 -7.620000000000001 0) (length 2.54) (name "PA8" (effects (font (size 1.27 1.27)))) (number "12" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 -10.16 0) (length 2.54) (name "PA9" (effects (font (size 1.27 1.27)))) (number "13" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 -12.700000000000003 0) (length 2.54) (name "PA10" (effects (font (size 1.27 1.27)))) (number "14" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 -15.240000000000002 0) (length 2.54) (name "PA11" (effects (font (size 1.27 1.27)))) (number "15" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -15.239999999999998 -17.78 0) (length 2.54) (name "PA12" (effects (font (size 1.27 1.27)))) (number "16" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 20.32 180) (length 2.54) (name "VCORE" (effects (font (size 1.27 1.27)))) (number "32" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 17.78 180) (length 2.54) (name "PA27" (effects (font (size 1.27 1.27)))) (number "31" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 15.24 180) (length 2.54) (name "PA26" (effects (font (size 1.27 1.27)))) (number "30" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 12.7 180) (length 2.54) (name "PA25" (effects (font (size 1.27 1.27)))) (number "29" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 10.16 180) (length 2.54) (name "PA24" (effects (font (size 1.27 1.27)))) (number "28" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 7.620000000000001 180) (length 2.54) (name "PA23" (effects (font (size 1.27 1.27)))) (number "27" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 5.08 180) (length 2.54) (name "PA22" (effects (font (size 1.27 1.27)))) (number "26" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 2.539999999999999 180) (length 2.54) (name "PA21" (effects (font (size 1.27 1.27)))) (number "25" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 0.0 180) (length 2.54) (name "PA20/SWCLK" (effects (font (size 1.27 1.27)))) (number "24" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 -2.539999999999999 180) (length 2.54) (name "PA19/SWDIO" (effects (font (size 1.27 1.27)))) (number "23" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 -5.079999999999998 180) (length 2.54) (name "PA18" (effects (font (size 1.27 1.27)))) (number "22" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 -7.620000000000001 180) (length 2.54) (name "PA17" (effects (font (size 1.27 1.27)))) (number "21" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 -10.16 180) (length 2.54) (name "PA16" (effects (font (size 1.27 1.27)))) (number "20" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 -12.700000000000003 180) (length 2.54) (name "PA15" (effects (font (size 1.27 1.27)))) (number "19" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 -15.240000000000002 180) (length 2.54) (name "PA14" (effects (font (size 1.27 1.27)))) (number "18" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 -17.78 180) (length 2.54) (name "PA13" (effects (font (size 1.27 1.27)))) (number "17" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 15.239999999999998 -20.32 180) (length 2.54) (name "EP/VSS" (effects (font (size 1.27 1.27)))) (number "33" (effects (font (size 1.27 1.27)))))
     )
-    (property "Description" "Melexis MLX90393 3-axis magnetometer, SPI/I2C, QFN-16 3x3"
-      (at 0 -10.16 0)
-      (effects
-        (font (size 1.27 1.27))
-      )
-      (hide yes)
-    )
-    (property "ki_keywords" "magnetometer hall 3D triaxis"
-      (at 0 0 0)
-      (effects
-        (font (size 1.27 1.27))
-      )
-      (hide yes)
-    )
-    (symbol "MLX90393_0_1"
-      (rectangle (start -12.7 12.7) (end 12.7 -12.7) (stroke (width 0.254) (type default)) (fill (type background)))
-    )
-    (symbol "MLX90393_1_1"
-      (pin output line
-        (at -15.24 10.16 0)
-        (length 2.54)
-        (name "INT"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "1"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin input line
-        (at -15.24 7.62 0)
-        (length 2.54)
-        (name "~{CS}"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "2"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin input line
-        (at -15.24 5.08 0)
-        (length 2.54)
-        (name "SCLK"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "3"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin input line
-        (at -15.24 2.54 0)
-        (length 2.54)
-        (name "MOSI"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "5"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin tri_state line
-        (at -15.24 0 0)
-        (length 2.54)
-        (name "MISO"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "6"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin bidirectional line
-        (at -15.24 -2.54 0)
-        (length 2.54)
-        (name "INT/TRIG"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "7"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin input line
-        (at -15.24 -5.08 0)
-        (length 2.54)
-        (name "A1"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "11"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin input line
-        (at -15.24 -7.62 0)
-        (length 2.54)
-        (name "A0"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "12"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin power_in line
-        (at 15.24 10.16 180)
-        (length 2.54)
-        (name "VDD"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "15"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin power_in line
-        (at 15.24 7.62 180)
-        (length 2.54)
-        (name "VDDIO"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "8"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin power_in line
-        (at 15.24 5.08 180)
-        (length 2.54)
-        (name "VSS"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "13"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin passive line
-        (at 15.24 2.54 180)
-        (length 2.54)
-        (name "EP"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "17"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin no_connect line
-        (at 15.24 0 180)
-        (length 2.54)
-        (name "NC"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "4"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin no_connect line
-        (at 15.24 -2.54 180)
-        (length 2.54)
-        (name "NC"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "9"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin no_connect line
-        (at 15.24 -5.08 180)
-        (length 2.54)
-        (name "NC"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "10"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin no_connect line
-        (at 15.24 -7.62 180)
-        (length 2.54)
-        (name "NC"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "14"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
-      (pin no_connect line
-        (at 15.24 -10.16 180)
-        (length 2.54)
-        (name "NC"
-          (effects (font (size 1.27 1.27)))
-        )
-        (number "16"
-          (effects (font (size 1.27 1.27)))
-        )
-      )
+  )
+  (symbol "TPS62840YBG" (exclude_from_sim no) (in_bom yes) (on_board yes)
+    (property "Reference" "U" (at 0 7.62 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "TPS62840YBG" (at 0 10.16 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Package_BGA:Texas_DSBGA-6_0.9x1.4mm_Layout2x3_P0.5mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps62840.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Description" "TI TPS62840 60 nA-Iq buck converter, WCSP-6" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (symbol "TPS62840YBG_0_1" (rectangle (start -10.16 5.08) (end 10.16 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
+    (symbol "TPS62840YBG_1_1"
+      (pin passive line (at -12.7 2.54 0) (length 2.54) (name "VIN" (effects (font (size 1.27 1.27)))) (number "B1" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -12.7 0.0 0) (length 2.54) (name "EN" (effects (font (size 1.27 1.27)))) (number "C1" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -12.7 -2.54 0) (length 2.54) (name "VSET" (effects (font (size 1.27 1.27)))) (number "C2" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 12.7 2.54 180) (length 2.54) (name "SW" (effects (font (size 1.27 1.27)))) (number "B2" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 12.7 0.0 180) (length 2.54) (name "VOS" (effects (font (size 1.27 1.27)))) (number "A2" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 12.7 -2.54 180) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "A1" (effects (font (size 1.27 1.27)))))
     )
   )
 )

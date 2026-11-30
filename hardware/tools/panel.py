@@ -1,4 +1,4 @@
-"""Build one fabrication panel holding sensor board A and power board B (4-layer, 0.8 mm).
+"""Build one fabrication panel holding two probes (2x board A + 2x board B), 6-layer, 0.8 mm.
 Run with KiCad's Python after `pip install kikit`. Output: ROOT/panel/probe_panel.kicad_pcb"""
 import os, re, shutil, subprocess, sys
 import pcbnew
@@ -49,10 +49,13 @@ if __name__ == "__main__":
     panel.inheritProperties(src)
     panel.inheritCopperLayers(src)
     x0, y0 = mm(20), mm(20)
-    panel.appendBoard(a, pcbnew.VECTOR2I(x0, y0), origin=Origin.TopLeft, tolerance=mm(1),
-                      refRenamer=lambda n, orig: "A_" + orig, netRenamer=lambda n, orig: "A_" + orig)
-    panel.appendBoard(b, pcbnew.VECTOR2I(x0 + mm(23.5) + GAP, y0), origin=Origin.TopLeft, tolerance=mm(1),
-                      refRenamer=lambda n, orig: "B_" + orig, netRenamer=lambda n, orig: "B_" + orig)
+    for row in range(2):   # two probes per panel: each row is one board A + one board B
+        y = y0 + row * (mm(21.04) + GAP)
+        tag = "P%d" % (row + 1)
+        panel.appendBoard(a, pcbnew.VECTOR2I(x0, y), origin=Origin.TopLeft, tolerance=mm(1),
+                          refRenamer=lambda n, orig, tag=tag: "%sA_%s" % (tag, orig), netRenamer=lambda n, orig, tag=tag: "%sA_%s" % (tag, orig))
+        panel.appendBoard(b, pcbnew.VECTOR2I(x0 + mm(23.5) + GAP, y), origin=Origin.TopLeft, tolerance=mm(1),
+                          refRenamer=lambda n, orig, tag=tag: "%sB_%s" % (tag, orig), netRenamer=lambda n, orig, tag=tag: "%sB_%s" % (tag, orig))
     preset = {"framing": {"type": "frame", "hspace": GAP, "vspace": GAP, "width": RAIL, "slotwidth": 0}}
     framing = ki.dummyFramingSubstrate(panel.substrates, preset)
     panel.buildPartitionLineFromBB(framing)

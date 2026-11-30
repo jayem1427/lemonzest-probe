@@ -1,47 +1,29 @@
 # Future work
 
-## Before the first order
+## Before the first build
 
-- Tie the MLX90393 N/C pins to ground in the next layout (datasheet recommendation).
-- Confirm the USB-C part and its edge offset; confirm IR LED part and footprint.
-- Decide the board A finish (avoid ENIG next to the sensors) and whether to source a 0.6 mm 4-layer board.
-- Human review of both layouts: the routing is autorouted and has not been inspected trace by trace. Check USB D+/D- length and pairing, return paths under the sensors, and decoupling placement at the MCU.
-- Add a license once agreed with shopkeeper.
+- Write rev 0.2 firmware (see [flashing.md](flashing.md)).
+- Work through [pre-order-checklist.md](pre-order-checklist.md).
+- Get a new JLCPCB quote: 6 layers, two probes per panel, new parts. The $300 quote on file is for rev 0.1.
+- Decide the board finish and whether the gold wordmark goes into the fabrication files.
+- Choose a license.
 
-## Firmware (v0.1.0 exists, compiled but never run on hardware)
+## From the review, not yet done
 
-Done in `firmware/`: sensor driver, differential trigger with drift tracking, zero button, over-travel alarm, NPN output, LEDs, sleep and motion wake, USB commands, settings in flash, jump to the USB bootloader.
+- **BQ25190** as a single charger / regulator / protector, as k1 proposed. Needs: its default rail states confirmed
+  from the register map so the MCU powers up unconfigured, a 0.4 mm-pitch ball fan-out, and I2C set-up code.
+- **SPI magnetometers.** k1 prefers SPI for speed and no pull-ups; the MLX90394 is I2C-only. Revisit if latency
+  measurements say so.
+- **Bring serial or debug pins to the Tag-Connect** (pad 6 is free) for logging without a debugger.
+- **Gate the battery-sense divider** or drop it.
+- **Radio.** Skipped on purpose. If phone diagnostics become interesting, the nRF52840 variant in
+  `hardware/archive/rev0.2-nrf52840/` is a starting point.
 
-Still to do:
-- First run on hardware and fixes that follows from it (test plan stages 2 - 3).
-- Synchronous start of both sensors through the shared TRIG pin (today they are started one SPI command apart).
-- Faster sampling: burst mode or single-axis mode once the sensitive axis is known.
-- Temperature compensation using the sensors' temperature channel and the (A - B) / (A + B) ratio.
-- Thresholds in microns after the sensitivity is measured.
-- A real IR protocol (the current bursts are a placeholder) and the receiver.
-- Smarter wake logic: ignore tool-magazine motion as discussed in the channel.
-- Low-battery warning and a fuel estimate.
+## Carried over from rev 0.1
 
-## Electronics, next revision
-
-- **Faster trigger path** (Dan Mills): analog Hall sensors with a comparator for the trigger edge, keeping the MLX90393 pair for calibration and over-travel.
-- **IR link**: choose carrier and coding, design the receiver, add a second emitter orientation if coverage is poor.
-- **Charging without a cable**: contacts or coupling at the tool magazine or dock, as discussed in the channel.
-- **Power path**: let USB power the MCU directly so the charger can terminate properly.
-- **Protection sized for the cell**: a protector with a current limit suited to 35 mAh.
-- **USB ESD protection** on D+/D-.
-- **Magnetic shielding**: test a mu-metal or mild-steel patch behind the sensors; the outer face is kept clear for it.
-- **Battery connector** instead of soldered leads, if a swappable pack is wanted.
-
-## Mechanical integration
-
-- These boards overhang the 23 mm body on purpose (test bed). The real version needs both boards inside the shell: smaller outlines, 0201 parts or a rigid-flex wrap, as discussed in the channel.
-- Front screw seating for the 0.8 mm board A.
-- A light pipe or window for the status and IR LEDs in the shell.
-- Strain relief for the eight link wires.
-
-## Documentation
-
-- Test log from the test plan, with raw data.
-- Assembly guide with photos once a unit is built.
-- Receiver-side wiring for LinuxCNC / the machine controller.
+- Analog Hall sensor plus comparator for a faster trigger path (Dan Mills).
+- IR receiver board and the code format (hit, alarm, low battery, ready).
+- ESD protection on external connections.
+- Shrink to the final size once the test mule proves the concept; this is where the remaining low-power work
+  (BQ25190, smaller MCU package) pays off.
+- Cost reduction: single-sided assembly, hand-soldering board B, larger batches.

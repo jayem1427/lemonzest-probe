@@ -11,7 +11,7 @@ CLI = r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 src = open(os.path.join(HERE, "gen_sch.py")).read()
 ns = {"os": os, "__file__": os.path.join(HERE, "gen_sch.py")}
 exec(src[src.index("ROOT ="):src.index("BIG =")], ns)
-RAILS = ("GND", "+3V3", "VBUS")
+RAILS = ("GND", "VDD", "VBUS")
 ROTSIGN = 1  # flipped if the server's rotation sense turns out opposite
 SWAP = set()  # 2-pin parts whose pin order must be reversed to match the board netlist
 
@@ -301,103 +301,126 @@ def chain_down(S, top, parts, end, end_net, near=None):
 
 def link(S, ref, x, y):
     S.place(ref, x, y, 0)
-    stub = {"VBUS": 17.78, "GND": 30.48, "+3V3": 17.78}
+    stub = {"VBUS": 17.78, "GND": 30.48, "VDD": 17.78}
     for n, net in ns["LINKNETS"].items():
         S.lbl("%s.%s" % (ref, n), net, stub=stub.get(net, 2.54))
 
 
+def pullup(S, x, y, ref, net, rail="VDD"):
+    """rail symbol (or label) on top, resistor below, signal label at the bottom."""
+    if rail in RAILS:
+        S.pwr((x, y, 90), rail)
+    else:
+        S.lbl((x, y, 90), rail, stub=2.54)
+    p = S.inline(ref, (x, y, 270), gap=2.54)
+    S.lbl(p, net, stub=2.54)
+
+
+def fet_low(S, q, x, y, sig, rp, drain_from=None):
+    """low-side FET with its drain at column x; gate label + pull-down to the left. returns drain pin."""
+    S.place(q, x - 2.54, y)
+    S.pwr(q + ".2", "GND")
+    gl = S.wire(q + ".1", S.at(q + ".1", 12.7))
+    S.lbl(gl, sig, stub=2.54)
+    chain_down(S, S.at(q + ".1", 7.62), [rp], "pwr", "GND")
+    if drain_from is not None:
+        S.wire(drain_from, q + ".3")
+    return S.pin(q + ".3")
+
+
+def led_block(S, x, y, r, d, q, rp):
+    """VBAT -> R -> LED -> FET -> GND at column x."""
+    S.lbl((x, y, 90), "VBAT", stub=2.54)
+    p = S.inline(r, (x, y, 270), gap=2.54)
+    k = S.inline(d, p, gap=2.54, near="2")
+    sig = S.parts[q][3]["1"]
+    fet_low(S, q, x, y + 43.18, sig, rp, drain_from=k)
+
+
+def ir_block(S, x, y, d1, d2, r1, r2, q, rp, c):
+    S.lbl((x - 10.16, y, 180), "VBAT", stub=0)
+    S.wire((x - 10.16, y), (x + 30.48, y))
+    p = S.inline(r1, (x, y, 270), gap=2.54)
+    k1 = S.inline(d1, p, gap=2.54, near="2")
+    p = S.inline(r2, (x + 15.24, y, 270), gap=2.54)
+    k2 = S.inline(d2, p, gap=2.54, near="2")
+    chain_down(S, (x + 30.48, y), [c], "pwr", "GND")
+    S.wire(k1, (k1[0], k1[1] + 2.54), (k2[0], k1[1] + 2.54))
+    fet_low(S, q, k2[0], y + 43.18, "IR_TX", rp, drain_from=k2)
+
+
 def draw_B():
     S = Sheet("B")
-    S.text("LemonZest touch probe - POWER BOARD B (back, battery-clip side)", 20, 16, 3)
-    # --- link
+    S.text("LemonZest touch probe - POWER BOARD B rev 0.2 (back, battery-clip side)", 20, 16, 3)
     S.text("LINK TO BOARD A (8 wires)", 20, 30)
     link(S, "J1", 60, 50)
     # --- charger
-    S.text("CHARGER  MCP73831, 47k -> 21 mA (0.6C)", 95, 30)
-    S.place("U1", 130, 60)
-    r = S.wire("U1.4", S.at("U1.4", 5.08))
-    S.pwr(r, "VBUS")
-    c = S.wire(r, (100, r[1]))
+    S.text("CHARGER  MCP73831 (DFN), 47k -> 21 mA (0.6C)", 95, 30)
+    S.place("U1", 135, 60)
+    a = S.wire("U1.1", S.at("U1.1", 5.08))
+    b = S.wire("U1.2", S.at("U1.2", 5.08))
+    S.wire(a, b)
+    S.pwr((a[0], a[1], 90), "VBUS")
+    c = S.wire(a, (101.6, a[1]))
     chain_down(S, c, ["C1"], "pwr", "GND")
-    S.pwr("U1.2", "GND")
-    n = S.wire("U1.5", S.at("U1.5", 2.54))
+    n = S.wire("U1.8", S.at("U1.8", 12.7))
     chain_down(S, n, ["R1"], "pwr", "GND")
+    S.pwr("U1.6", "GND")
     a = S.wire("U1.3", S.at("U1.3", 5.08))
-    b = S.wire(a, (a[0], 44.45), (172.72, 44.45), corner="v")
-    S.lbl((b[0], b[1], 0), "VBAT", stub=2.54)
-    chain_down(S, (157.48, 44.45), ["C2"], "pwr", "GND")
-    n1 = S.wire("U1.1", S.at("U1.1", 7.62))
-    chain_down(S, n1, ["R3"], "lbl", "CHG_STAT")
-    k = S.inline("D1", (n1[0], n1[1], 0), gap=15.24, near="1")
+    b = S.wire("U1.4", S.at("U1.4", 5.08))
+    S.wire(a, b)
+    e = S.wire(a, (a[0], 44.45), (187.96, 44.45), corner="v")
+    S.lbl((e[0], e[1], 0), "VBAT", stub=2.54)
+    chain_down(S, (177.8, 44.45), ["C2"], "pwr", "GND")
+    n1 = S.wire("U1.5", S.at("U1.5", 10.16))
+    k = S.inline("D1", (n1[0], n1[1], 0), gap=5.08, near="1")
     f = S.inline("R2", k, gap=2.54)
     S.pwr(S.wire(f, S.at(f, 2.54)), "VBUS", d=90)
+    S.pwr("U1.9", "GND")
+    S.nc("U1.7")
     # --- battery + protection
-    S.text("CELL PROTECTION  DW01A + 2x NFET in the negative lead", 20, 105)
+    S.text("CELL PROTECTION  XB6042Q2SV (switch in the negative lead, 2.8 V cut-off)", 20, 105)
     S.place("J2", 40, 130, 180)
-    S.lbl("J2.1", "VBAT", stub=5.08)
-    S.lbl("J2.2", "BAT_N", stub=5.08)
-    S.place("U2", 120, 130)
-    node = S.wire("U2.5", S.at("U2.5", 10.16))
-    f = S.inline("R4", node, gap=2.54)
+    S.lbl("J2.1", "BAT_N", stub=5.08)
+    S.lbl("J2.2", "VBAT", stub=5.08)
+    S.place("U2", 130, 130)
+    node = S.wire("U2.1", S.at("U2.1", 10.16))
+    f = S.inline("R3", node, gap=2.54)
     S.lbl(f, "VBAT", stub=2.54)
-    cb = chain_down(S, node, ["C3"], "lbl", "BAT_N")
-    j = S.at(cb, 2.54, 270)
-    S.wire("U2.6", S.at("U2.6", 5.08), (j[0] + 5.08, j[1]), (j[0], j[1]), corner="v")
-    S.nc("U2.4")
-    f = S.inline("R5", "U2.2", gap=2.54)
-    S.pwr(f, "GND")
-    S.place("Q1", 139.7, 152.4)
-    S.place("Q2", 165.1, 144.78)
-    S.wire("U2.1", "Q1.1", corner="v")
-    S.wire("U2.3", "Q2.1", corner="v")
-    q1d, q2d = S.pin("Q1.3"), S.pin("Q2.3")
-    S.wire(q1d, (q1d[0], 137.16), (q2d[0], 137.16), q2d)
-    S.lbl("Q1.2", "BAT_N", stub=2.54)
-    S.pwr("Q2.2", "GND")
-    # --- LDO
-    S.text("3V3 REGULATOR  XC6206 (1 uA quiescent)", 215, 30)
-    S.place("U3", 250, 60)
-    a = S.wire("U3.3", (227.33, 59.69))
-    S.lbl((a[0], a[1], 180), "VBAT", stub=2.54)
-    chain_down(S, (234.95, 59.69), ["C4"], "pwr", "GND")
-    b = S.wire("U3.2", (273.05, 59.69))
-    S.pwr((b[0], b[1], 90), "+3V3")
-    chain_down(S, (265.43, 59.69), ["C5"], "pwr", "GND")
-    S.pwr("U3.1", "GND")
+    chain_down(S, node, ["C3"], "lbl", "BAT_N")
+    S.lbl("U2.2", "BAT_N", stub=2.54)
+    S.lbl("U2.3", "BAT_N", stub=2.54)
+    S.lbl("U2.5", "BAT_N", stub=2.54)
+    v = S.wire("U2.4", S.at("U2.4", 7.62))
+    S.pwr(v, "GND")
+    # --- buck
+    S.text("1.8 V BUCK  TPS62840 (60 nA Iq, VSET = GND -> 1.8 V)", 95, 190)
+    S.place("U3", 135, 215)
+    v = S.wire("U3.B1", S.at("U3.B1", 7.62))
+    e = S.wire("U3.C1", S.at("U3.C1", 7.62))
+    S.wire(v, e)
+    c5 = S.wire(v, (v[0] - 7.62, v[1], 180))
+    chain_down(S, (c5[0], c5[1]), ["C5"], "pwr", "GND")
+    S.lbl((c5[0], c5[1], 180), "VBAT", stub=5.08)
+    S.pwr("U3.C2", "GND")
+    f = S.inline("L1", "U3.B2", gap=5.08)
+    n = S.wire(f, S.at(f, 5.08))
+    S.pwr((n[0], n[1], 90), "VDD")
+    n2 = S.wire(n, S.at(n, 10.16))
+    chain_down(S, n2, ["C6"], "pwr", "GND")
+    vo = S.wire("U3.A2", S.at("U3.A2", 2.54))
+    S.wire(vo, (n[0], vo[1], 0))
+    S.wire((n[0], vo[1], 0), (n[0], n[1], 0))
+    S.pwr("U3.A1", "GND")
     # --- IR + status
-    S.text("IR TRANSMIT + STATUS LED (outer face)", 215, 105)
-    y = 119.38
-    S.lbl((226.06, y, 180), "VBAT", stub=0)
-    S.wire((226.06, y), (270.51, y))
-    k1 = chain_down(S, (240.03, y), ["R6", "D2"], "none", "", near={"D2": "2"}) if False else None
-    p = S.inline("R6", (240.03, y, 270), gap=2.54)
-    k1 = S.inline("D2", p, gap=2.54, near="2")
-    p = S.inline("R7", (255.27, y, 270), gap=2.54)
-    k2 = S.inline("D3", p, gap=2.54, near="2")
-    chain_down(S, (270.51, y), ["C6"], "pwr", "GND")
-    S.place("Q3", 252.73, 154.94)
-    d = S.pin("Q3.3")
-    S.wire(k1, (k1[0], k1[1] + 2.54), (k2[0], k1[1] + 2.54))
-    S.wire(k2, d)
-    S.pwr("Q3.2", "GND")
-    gl = S.wire("Q3.1", S.at("Q3.1", 12.7))
-    S.lbl(gl, "IR_TX", stub=2.54)
-    chain_down(S, S.at("Q3.1", 5.08), ["R8"], "pwr", "GND")
-    S.pwr((289.56, y, 90), "+3V3")
-    p = S.inline("R9", (289.56, y, 270), gap=2.54)
-    p = S.inline("D4", p, gap=2.54, near="2")
-    S.lbl(p, "LED_B", stub=2.54)
+    S.text("IR TRANSMIT 2x 940 nm + STATUS LED (outer face), FemtoFET low-side switches", 215, 30)
+    ir_block(S, 241.3, 44.45, "D2", "D3", "R4", "R5", "Q1", "R6", "C4")
+    led_block(S, 330.2, 44.45, "R7", "D4", "Q2", "R8")
     # --- wired output
-    S.text("WIRED TEST OUTPUT  open-collector NPN", 215, 190)
-    S.place("Q4", 252.73, 215.9)
-    f = S.inline("R10", "Q4.1", gap=2.54)
-    e = S.wire(f, S.at(f, 7.62))
-    S.lbl(e, "TRIG_OUT", stub=2.54)
-    chain_down(S, S.at(f, 5.08), ["R11"], "pwr", "GND")
-    S.pwr("Q4.2", "GND")
-    S.place("J3", 284.48, 205.74)
-    c = S.pin("Q4.3")
-    S.wire(c, (c[0], S.pin("J3.1")[1]), "J3.1")
+    S.text("WIRED TEST OUTPUT  open-drain FemtoFET", 215, 150)
+    d = fet_low(S, "Q3", 256.54, 185.42, "TRIG_OUT", "R9")
+    S.place("J3", 289.56, 170.18)
+    S.wire(d, (d[0], S.pin("J3.1")[1]), "J3.1")
     S.lbl("J3.2", "GND", stub=2.54)
     S.lbl("J3.3", "VBUS", stub=15.24)
     # --- mechanical + flags
@@ -405,166 +428,125 @@ def draw_B():
     for i, h in enumerate(("H1", "H2", "H3", "H4", "H5")):
         S.place(h, 30 + i * 15, 205)
     S.text("ERC power flags", 20, 230)
-    for i, n in enumerate(("VBUS", "GND", "BAT_N")):
-        S.flag(30 + i * 25, 245, n)
-    S.npwr += 1
-    S.extra.append({"symbol": "power:PWR_FLAG", "reference": "#FLG%03d" % S.npwr, "value": "PWR_FLAG",
-                    "position": {"x": node[0], "y": node[1]}, "rotation": 0})
+    for i, n in enumerate(("VBUS", "GND", "VDD")):
+        S.flag(30 + i * 22, 245, n)
     return S
 
 
-def sensor(S, ref, n, cx, cy, caps):
+def sensor(S, ref, n, cx, cy, cap):
     S.place(ref, cx, cy)
-    for pin, net in ((1, "MAG%d_INT" % n), (2, "MAG%d_CS" % n), (3, "SCK"), (5, "MOSI"), (6, "MISO"), (7, "MAG_TRIG")):
+    for pin, net in ((1, "SDA%d" % n), (2, "SCL%d" % n), (6, "MAG%d_INT" % n)):
         S.lbl("%s.%d" % (ref, pin), net)
-    a1 = S.wire(ref + ".11", S.at(ref + ".11", 2.54))
-    a0 = S.wire(ref + ".12", S.at(ref + ".12", 2.54))
-    S.wire(a1, a0)
-    S.pwr((a0[0], a0[1], 270), "GND")
-    v = S.wire(ref + ".15", S.at(ref + ".15", 7.62))
-    io = S.wire(ref + ".8", S.at(ref + ".8", 7.62))
-    S.wire(v, io)
-    S.pwr((v[0], v[1], 90), "+3V3")
-    for i, c in enumerate(caps):
-        x = v[0] + 12.7 * (i + 1)
-        S.wire((v[0], v[1], 0), (x, v[1], 0))
-        chain_down(S, (x, v[1]), [c], "pwr", "GND")
-    vs = S.wire(ref + ".13", S.at(ref + ".13", 2.54))
-    ep = S.wire(ref + ".17", S.at(ref + ".17", 2.54))
-    S.wire(vs, ep)
-    b = S.wire((ep[0], ep[1], 270), (ep[0], cy + 12.7, 270))
-    S.pwr(b, "GND")
-    for p in (4, 9, 10, 14, 16):
-        S.nc("%s.%d" % (ref, p))
+    v = S.wire(ref + ".5", S.at(ref + ".5", 7.62))
+    S.lbl((v[0], v[1], 90), "MAG_PWR", stub=5.08)
+    c = S.wire(v, (v[0] + 12.7, v[1], 0))
+    chain_down(S, c, [cap], "pwr", "GND")
+    g1 = S.wire(ref + ".4", S.at(ref + ".4", 2.54))
+    g2 = S.wire(ref + ".3", S.at(ref + ".3", 2.54))
+    S.wire(g1, g2)
+    S.pwr((g2[0], g2[1], 270), "GND")
 
 
 def draw_A():
     S = Sheet("A")
-    S.text("LemonZest touch probe - SENSOR BOARD A (front, sensors on inner face)", 20, 16, 3)
-    S.text("MAGNETOMETERS  2x MLX90393, 5.6 mm apart, shared SPI + shared TRIG", 20, 36)
-    sensor(S, "U1", 1, 60.96, 60.96, ["C1", "C2"])
-    sensor(S, "U2", 2, 60.96, 111.76, ["C3", "C4", "C5"])
-    # accelerometer
-    S.text("WAKE ACCELEROMETER  LIS2DH12", 20, 150)
-    cx, cy = 60.96, 180.34
+    S.text("LemonZest touch probe - SENSOR BOARD A rev 0.2 (front, sensors on inner face)", 20, 16, 3)
+    # ---------------- MCU
+    S.text("MCU  MSPM0G3519 (VQFN-32; G3507 fits too), 1.8 V, SWD", 150, 36)
+    S.place("U1", 215.9, 88.9)
+    nets = S.parts["U1"][3]
+    for pin in S.symbol_pins(S.parts["U1"][0]):
+        net = nets.get(pin)
+        if net is None:
+            S.nc("U1." + pin)
+        else:
+            S.lbl("U1." + pin, net)
+    for i, (c, net) in enumerate((("C1", "VDD"), ("C2", "VDD"), ("C3", "VCORE"))):
+        S.decap(c, 177.8 + 12.7 * i, 149.86, net)
+    S.text("RESET", 225, 136)
+    pullup(S, 233.68, 147.32, "R1", "NRST")
+    S.decap("C4", 248.92, 157.48, "NRST")
+    # ---------------- zero button
+    S.text("ZERO BUTTON (held at reset = serial bootloader)", 20, 36)
+    p0 = (38.1, 55.88, 0)
+    S.pwr((p0[0], p0[1], 90), "VDD")
+    f = S.inline("SW1", p0, gap=2.54)
+    n = S.wire(f, S.at(f, 5.08))
+    chain_down(S, n, ["R8"], "pwr", "GND")
+    S.lbl(n, "BTN_ZERO", stub=7.62)
+    # ---------------- battery sense
+    S.text("BATTERY SENSE  10M / 4M7 (0.29 uA)", 20, 88)
+    T = (38.1, 101.6)
+    S.lbl((T[0], T[1], 90), "VBAT", stub=2.54)
+    p = S.inline("R9", (T[0], T[1], 270), gap=0)
+    n = S.wire(p, S.at(p, 2.54))
+    p = S.inline("R10", n, gap=2.54)
+    S.pwr(p, "GND")
+    m = S.wire((n[0], n[1], 0), (n[0] + 12.7, n[1], 0))
+    chain_down(S, m, ["C8"], "pwr", "GND")
+    S.lbl((m[0], m[1], 0), "VBAT_SENSE")
+    # ---------------- debug
+    S.text("SWD  Tag-Connect TC2030-NL (pads only)", 95, 88)
+    S.place("J3", 121.92, 119.38)
+    S.pwr("J3.1", "VDD")
+    S.pwr("J3.5", "GND")
+    for pin, net in (("2", "SWDIO"), ("3", "NRST"), ("4", "SWCLK")):
+        S.lbl("J3." + pin, net)
+    S.nc("J3.6")
+    # ---------------- LEDs + IR
+    S.text("STATUS LEDS (battery fed)", 20, 180)
+    led_block(S, 45.72, 190.5, "R13", "D1", "Q1", "R14")
+    led_block(S, 83.82, 190.5, "R15", "D2", "Q2", "R16")
+    S.text("IR TRANSMIT  2x 940 nm", 105, 180)
+    ir_block(S, 124.46, 190.5, "D3", "D4", "R17", "R18", "Q3", "R19", "C10")
+    # ---------------- magnetometers
+    S.text("MAGNETOMETERS  2x MLX90394 (0x10), one I2C bus each, fed from a 20 mA pin", 290, 30)
+    sensor(S, "U2", 1, 317.5, 55.88, "C5")
+    sensor(S, "U3", 2, 317.5, 93.98, "C6")
+    for i, (r, net) in enumerate((("R2", "SDA1"), ("R3", "SCL1"), ("R6", "MAG1_INT"), ("R4", "SDA2"), ("R5", "SCL2"), ("R7", "MAG2_INT"))):
+        pullup(S, 365.76 + 12.7 * (i % 3), 49.53 + 38.1 * (i // 3), r, net, rail="MAG_PWR")
+    # ---------------- accelerometer
+    S.text("WAKE ACCELEROMETER  LIS2DW12 (SPI)", 290, 128)
+    cx, cy = 325.12, 154.94
     S.place("U4", cx, cy)
     for pin, net in ((2, "ACC_CS"), (4, "MOSI"), (3, "MISO"), (1, "SCK"), (12, "ACC_INT1")):
         S.lbl("U4.%d" % pin, net)
     S.nc("U4.11")
     S.pwr("U4.5", "GND")
+    S.pwr("U4.6", "GND")
     t1 = S.wire("U4.9", S.at("U4.9", 2.54))
     t2 = S.wire("U4.10", S.at("U4.10", 2.54))
     S.wire(t1, t2)
-    S.pwr((t1[0], t1[1], 90), "+3V3")
-    S.wire((t2[0], t2[1], 0), (cx + 40.64, t2[1], 0))
-    chain_down(S, (cx + 40.64, t2[1]), ["C11"], "pwr", "GND")
-    S.pwr("U4.6", "GND")
-    # MCU
-    S.text("MCU  STM32L412KBU6 (USB DFU bootloader, no crystal)", 150, 36)
-    S.place("U3", 187.96, 111.76)
-    nets = S.parts["U3"][3]
-    for pin, net in nets.items():
-        if net not in RAILS:
-            S.lbl("U3." + pin, net)
-    S.nc("U3.27")
-    S.nc("U3.28")
-    rail_y = 71.12
-    tops = [S.wire("U3." + p, (S.pin("U3." + p)[0], rail_y, 90)) for p in ("1", "17", "5")]
-    S.wire(tops[0], tops[2])
-    S.pwr((tops[1][0], rail_y, 90), "+3V3")
-    for i, c in enumerate(("C6", "C7", "C9", "C8")):
-        x = 205.74 + 10.16 * i
-        S.wire(tops[2], (x, rail_y, 0))
-        chain_down(S, (x, rail_y), [c], "pwr", "GND")
-    S.pwr("U3.16", "GND")
-    # USB
-    S.text("USB-C  charge input + firmware (CC 5k1 pull-downs)", 270, 36)
-    S.place("J1", 289.56, 96.52)
+    S.pwr((t1[0], t1[1], 90), "VDD")
+    e = S.wire((t2[0], t2[1], 0), (cx + 38.1, t2[1], 0))
+    chain_down(S, e, ["C7"], "pwr", "GND")
+    # ---------------- USB
+    S.text("USB-C  charging only (no data)", 290, 186)
+    S.place("J1", 309.88, 229.87)
+    rail_y = 204.47
     v = S.wire("J1.A4", S.at("J1.A4", 10.16))
     r = S.wire(v, (v[0], rail_y, 90), corner="v")
     S.pwr((r[0], rail_y, 90), "VBUS")
-    S.wire((r[0], rail_y), (381, rail_y))
-    p = S.inline("R4", (350.52, rail_y, 270), gap=2.54)
-    n = S.wire(p, S.at(p, 2.54))
-    S.lbl((n[0], n[1], 0), "VBUS_DET")
-    p = S.inline("R5", n, gap=2.54)
-    S.pwr(p, "GND")
-    chain_down(S, (381, rail_y), ["C12"], "pwr", "GND")
-    f1 = S.inline("R2", "J1.A5", gap=5.08)
-    f2 = S.inline("R3", "J1.B5", gap=15.24)
-    e1 = S.wire(f1, (335.28, f1[1], 0))
-    e2 = S.wire(f2, (335.28, f2[1], 0))
+    f1 = S.inline("R11", "J1.A5", gap=5.08)
+    f2 = S.inline("R12", "J1.B5", gap=15.24)
+    e1 = S.wire(f1, (355.6, f1[1], 0))
+    e2 = S.wire(f2, (355.6, f2[1], 0))
     S.wire(e1, e2)
     S.pwr((e2[0], e2[1], 270), "GND")
-    for pa, pb, net, row in (("J1.A7", "J1.B7", "USB_DM", 0), ("J1.A6", "J1.B6", "USB_DP", 1)):
-        a = S.wire(pa, S.at(pa, 2.54))
-        b = S.wire(pb, S.at(pb, 2.54))
-        S.wire(a, b)
-        e = b if row else a
-        S.lbl((e[0], e[1], 0), net, stub=2.54)
-    S.nc("J1.A8")
-    S.nc("J1.B8")
+    for pn in ("A6", "A7", "B6", "B7", "A8", "B8"):
+        S.nc("J1." + pn)
     g1 = S.wire("J1.A1", S.at("J1.A1", 2.54))
     sh = S.wire("J1.SH", S.at("J1.SH", 2.54))
     S.wire(sh, g1)
     S.pwr(g1, "GND")
-    # battery sense
-    S.text("BATTERY SENSE  1M / 1M", 330, 122)
-    T = (330.2, 134.62)
-    S.lbl((T[0], T[1], 90), "VBAT", stub=2.54)
-    p = S.inline("R6", (T[0], T[1], 270), gap=0)
-    n = S.wire(p, S.at(p, 2.54))
-    p = S.inline("R7", n, gap=2.54)
-    S.pwr(p, "GND")
-    m = S.wire((n[0], n[1], 0), (n[0] + 12.7, n[1], 0))
-    chain_down(S, m, ["C13"], "pwr", "GND")
-    S.lbl((m[0], m[1], 0), "VBAT_SENSE")
-    # LEDs
-    S.text("STATUS LEDS", 240, 145)
-    for x, r_, d_, net in ((250.19, "R8", "D1", "LED_R"), (265.43, "R9", "D2", "LED_G")):
-        S.pwr((x, 157.48, 90), "+3V3")
-        p = S.inline(r_, (x, 157.48, 270), gap=2.54)
-        p = S.inline(d_, p, gap=2.54, near="2")
-        S.lbl(p, net, stub=2.54)
-    # IR
-    S.text("IR TRANSMIT  2x 940 nm (outer face)", 285, 170)
-    y = 180.34
-    S.lbl((290.83, y, 180), "VBAT", stub=0)
-    S.wire((290.83, y), (331.47, y))
-    p = S.inline("R10", (300.99, y, 270), gap=2.54)
-    k1 = S.inline("D3", p, gap=2.54, near="2")
-    p = S.inline("R11", (316.23, y, 270), gap=2.54)
-    k2 = S.inline("D4", p, gap=2.54, near="2")
-    chain_down(S, (331.47, y), ["C14"], "pwr", "GND")
-    S.place("Q1", 313.69, 215.9)
-    S.wire(k1, (k1[0], k1[1] + 2.54), (k2[0], k1[1] + 2.54))
-    S.wire(k2, "Q1.3")
-    S.pwr("Q1.2", "GND")
-    gl = S.wire("Q1.1", S.at("Q1.1", 12.7))
-    S.lbl(gl, "IR_TX", stub=2.54)
-    chain_down(S, S.at("Q1.1", 5.08), ["R12"], "pwr", "GND")
-    # small circuits
-    S.text("ZERO BUTTON, RESET, BOOT", 150, 165)
-    p0 = (165.1, 180.34, 0)
-    S.lbl((p0[0], p0[1], 180), "BTN_ZERO", stub=2.54)
-    f = S.inline("SW1", p0, gap=2.54)
-    S.pwr(f, "GND")
-    for x, ref, net in ((203.2, "C10", "NRST"), (218.44, "R1", "BOOT0")):
-        S.lbl((x, 180.34, 90), net, stub=2.54)
-        chain_down(S, (x, 180.34), [ref], "pwr", "GND")
-    # link, test pads, mechanical
-    S.text("LINK TO BOARD B (8 wires)", 345, 150)
-    link(S, "J2", 394, 165)
-    S.text("TEST PADS (inner face)", 150, 232)
-    for i, (tp, net) in enumerate((("TP1", "SWDIO"), ("TP2", "SWCLK"), ("TP3", "NRST"), ("TP4", "BOOT0"), ("TP5", "+3V3"), ("TP6", "GND"))):
-        S.place(tp, 160.02 + 15.24 * i, 243.84)
-        S.lbl(tp + ".1", net, stub=2.54)
-    S.text("MOUNTING", 20, 232)
+    # ---------------- link, mechanical, flags
+    S.text("LINK TO BOARD B (8 wires)", 365, 186)
+    link(S, "J2", 401.32, 209.55)
+    S.text("MOUNTING", 172, 262)
     for i, h in enumerate(("H1", "H2", "H3")):
-        S.place(h, 30 + i * 15, 245)
-    S.text("ERC power flags", 20, 262)
-    for i, n in enumerate(("+3V3", "GND", "VBUS")):
-        S.flag(30 + i * 25, 275, n)
+        S.place(h, 180 + i * 12, 272)
+    S.text("ERC power flags", 172, 200)
+    for i, n in enumerate(("VDD", "GND", "VBUS", "VBAT")):
+        S.flag(180 + i * 17.78, 215, n)
     return S
 
 

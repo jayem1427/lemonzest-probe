@@ -1,0 +1,81 @@
+# How rev 0.1 stacked up against the review
+
+Rev 0.1 was designed on 2026-11-29 from the Discord thread alone. On 2026-11-30 k1 reviewed it in the channel and
+shopkeeper added notes. This page scores the first attempt against each point and says what rev 0.2 did about it.
+Neither revision has been built, so "would it have worked" below is a judgement, not a measurement.
+
+## Scorecard
+
+Verdict: **hit** = rev 0.1 already did it, **partial** = right idea, wrong detail, **miss** = rev 0.1 did not do it.
+
+### k1
+
+| # | Feedback | Rev 0.1 | Verdict | Rev 0.2 |
+|---|---|---|---|---|
+| 1 | Use 6 layers: solid ground planes, quieter returns, and JLCPCB then includes filled vias | Board A 4 layers, board B 2 layers | miss | Both boards 6 layers, layers 2 and 5 are ground only |
+| 2 | USB-C: G-Switch GT-USB-7010ASV (common at JLCPCB, in KiCad) | HRO TYPE-C-31-M-12 | partial (works, not the preferred part) | GT-USB-7010ASV |
+| 3 | Tag-Connect TC2030-NL pads for the debugger | Six loose 1 mm test pads | partial (SWD was reachable, awkwardly) | TC2030-NL footprint on the inner face |
+| 4 | Never use SOT packages; same parts exist as small leadless ones (e.g. TI CSD17381F4) | Six SOT-23 parts (FETs, NPN, regulator, charger, protector) | miss | No SOT anywhere: FemtoFETs, DFN charger, 1x1 mm protector, 6-ball regulator |
+| 5 | Nothing here needs 3.3 V; 3.3 V is bad for low power | Everything on 3.3 V | miss | Everything on 1.8 V |
+| 6 | Avoid linear regulators; the XC6206 is a poor one | XC6206 LDO | miss | TPS62840 switching regulator (60 nA quiescent) |
+| 7 | MCU: something built for low power. nRF52840, then MSPM0G3507 / MSPM0G3519 ("more appropriate if you can live without USB") | STM32L412 | miss (k1 dislikes the ST range; the L4 is a low-power part but not his pick) | MSPM0G3519, QFN-32 |
+| 8 | Program over SWD with a cheap probe; USB data not needed | USB DFU bootloader plus SWD pads | partial | SWD only; USB-C is charge-only |
+| 9 | Status LED resistor far too small; use 10k-50k, green LEDs are efficient | 1k from 3.3 V (about 1.3 mA when lit) | miss | 10k from the battery (about 0.1-0.2 mA) |
+| 10 | Accelerometer: LIS2DW12 ("400 nA is about as good as it gets") | LIS2DH12 | partial (same footprint, older and thirstier) | LIS2DW12 |
+| 11 | IR LEDs straight from the battery with a low-side MOSFET - "this doesn't change" | Exactly that | hit (package aside) | Same circuit, FemtoFET |
+| 12 | Keep IR modulation minimal; it costs latency | Firmware used short placeholder bursts | hit in intent | IR drive is on a UART pin that supports IrDA/Manchester framing |
+| 13 | Magnetometer: MLX90394, not MLX90393 (newer, 1.7 V, lower noise) | MLX90393 (the part named in the original thread) | miss | MLX90394 |
+| 14 | Gate the magnetometer supply; a 20 mA MCU pin can power them | Always powered | miss | Both sensors, their decoupling and pull-ups run from one high-drive pin |
+| 15 | SPI preferred over I2C (no pull-ups, faster) | SPI (MLX90393) | hit | **Went backwards**: the MLX90394 is I2C-only. Mitigated with one bus per sensor and pull-ups on the switched rail |
+| 16 | One TI BQ25190 for charging, regulation and protection | Three separate chips | miss | **Not adopted** - see below |
+| 17 | The MCU can run directly from the battery (nRF) and feed the rest | LDO feeds everything | miss | Dropped with the nRF; MSPM0 needs 1.62-3.6 V, hence the buck |
+
+### shopkeeper
+
+| Feedback | Rev 0.1 | Verdict | Rev 0.2 |
+|---|---|---|---|
+| No mM logo on open-source work (trademark) | First branding mock-up used it | miss | Removed everywhere current; still in old git history |
+| Black board, gold (ENIG) wordmark | Green/HASL | miss | Mock-up and Fusion model are black with gold "lemonzest" |
+| Battery + and - pads are backwards (round vs square) | Square pad was + | miss | Square pad is now B-, round pad B+, with legend. Needs confirming against the battery clip |
+| "For the mule anything goes; if the battery lasts a day that's fine" | - | - | Explains why some of the list is deferred |
+| Ignore the wireless features for now | No radio | hit | No radio |
+| IR sends short codes: hit, alarm, low battery, ready | Firmware placeholder | partial | Firmware matter; hardware supports it |
+| N42 magnet instead of N35, 0.2 mm further away | - | not a board item | Board unchanged; sensor range check in the pre-order list still applies |
+| Sub-1 ms from hit to transmit | Shared trigger line, SPI | hit in design | MLX90394 start-up 0.15 ms and 400 kHz I2C read per sensor; needs measuring |
+
+**Count for k1's 17 points: 3 hits, 4 partial, 10 misses.**
+
+## Would rev 0.1 have worked without the feedback?
+
+Probably yes as a bench test mule, and no as the low-power product.
+
+- **Function.** Nothing in the review said rev 0.1 would fail to power up, read the sensors or trigger. It used
+  conventional parts, the pinouts were checked, the firmware compiled, and USB DFU made it easy to flash. The
+  misses are about efficiency, noise margin, robustness and serviceability, not basic operation.
+- **Battery life.** This is where it fell short. A 3.3 V rail through a linear regulator, an always-powered
+  MLX90393 pair, and a 1.3 mA indicator would have given days to weeks on 35 mAh, against the "few weeks
+  between charges" target. Shopkeeper's own bar for the mule was one day, which rev 0.1 very likely met.
+- **Measurement quality.** Four layers without solid planes on a board whose whole job is resolving small field
+  changes was a real risk k1 caught. It might have worked; it would have been harder to trust.
+- **The battery pad marking** could have led to a cell soldered in backwards. That one mattered.
+- **What neither revision settles:** whether the magnet's field stays inside the sensor's range, how repeatable
+  the Hirth seat is, and trigger latency. Those need hardware.
+
+So the first attempt was a plausible first prototype and a poor final design. The review moved it from "would
+probably run" toward "worth building more than once".
+
+## Where rev 0.2 does not follow the review
+
+- **BQ25190 not used.** It is a 30-ball chip-scale part, it needs the MCU to configure it over I2C, and its
+  default rail states were not verified. A wrong default means a board that never starts. For a test board the
+  charger, protector and regulator are separate parts that work with no firmware. Shopkeeper's "for the mule
+  anything goes" supports this; the BQ25190 is listed in [future-work.md](future-work.md) for the shrunk version.
+- **I2C magnetometers** (point 15) - a consequence of choosing the MLX90394.
+- **Battery sense divider** draws about 0.3 uA continuously. k1 would likely object; it can be left unfitted.
+- **An nRF52840 version** was drawn and routed first (k1's pick at 12:30 AM) and then set aside when he moved to
+  the MSPM0. Its schematics are in `hardware/archive/rev0.2-nrf52840/`.
+
+## What it cost
+
+Rev 0.2 lost things rev 0.1 had: working (if untested) firmware, a real JLCPCB quote, and parts that were all in
+JLCPCB stock. The MSPM0G3519 in QFN and the MLX90394 are not stocked there and must be ordered in.

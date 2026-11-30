@@ -1,5 +1,7 @@
 # Assembly cost: JLCPCB quote and earlier estimates
 
+> **Rev 0.2 note.** Everything below was quoted or estimated for **rev 0.1**. Rev 0.2 has not been quoted. Changes that will move the price: 6 layers instead of 4, two probes per 66 x 61 mm panel, different parts (two of them not in JLCPCB stock), and very small leadless packages. Upload files for a new quote are in `hardware/panel/jlcpcb/`.
+
 Prepared 2026-11-29 from published fee tables and distributor prices. A real quote needs the Gerber, BOM and
 placement files uploaded to the fab's site under an account; that has not been done. Treat every number as
 an estimate to be replaced by the fab's own figure.
