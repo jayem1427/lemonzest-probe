@@ -1,0 +1,50 @@
+# LemonZest touch probe - electronics
+
+Test-bed electronics for the LemonZest wireless touch probe being designed in the miniMonster automation
+Discord (`#lemonzest-probing-and-tool-setting`). The probe mechanics are shopkeeper's design (`probe v218`);
+this repo holds the two circuit boards that bolt onto it, their documentation, and the plan for proving them out.
+
+**Status: untested design.** Nothing here has been built or powered. Read
+[docs/pre-order-checklist.md](docs/pre-order-checklist.md) before ordering boards.
+
+![Boards placed on probe v218](docs/images/fusion_boards_in_probe.png)
+
+## What is here
+
+| Path | Contents |
+|---|---|
+| `hardware/probe_sensor_A/` | KiCad 10 project - sensor board (front). 2x MLX90393, STM32L412, LIS2DH12, USB-C, LEDs, zero button. 4-layer, 0.8 mm. |
+| `hardware/probe_power_B/` | KiCad 10 project - power board (back). Li-ion charger, cell protection, 3.3 V regulator, IR LEDs, NPN output. 2-layer, 0.6 mm. |
+| `hardware/lib/` | Project symbol library (MLX90393). |
+| `hardware/docs/<board>/` | Generated outputs: schematic PDF/PNG, face drawings, renders, BOM, STEP, `fab/` Gerbers + drill + pick-and-place. |
+| `hardware/tools/` | Scripts that generate the schematics, placement, routing and outputs. |
+| `cad/` | STEP models of both boards and how they sit in the probe. |
+| `docs/` | How it works, design notes, test plan, future work, pre-order checklist. |
+
+## The two boards
+
+| | Board A - sensor | Board B - power |
+|---|---|---|
+| Position on probe | Front (-Y), sensors face the magnet | Back (+Y), battery-clip side |
+| Outline | 23.5 x 21.0 mm with lower tab | 23.5 x 17.8 mm |
+| Stack | 4-layer, 0.8 mm | 2-layer, 0.6 mm |
+| Checks | ERC 0, DRC 0 unconnected | ERC 0, DRC 0 unconnected |
+
+![Board A outer face](docs/images/probe_sensor_A_outer_face.png)
+
+Schematics: [board A](hardware/docs/probe_sensor_A/probe_sensor_A_schematic.pdf),
+[board B](hardware/docs/probe_power_B/probe_power_B_schematic.pdf).
+
+## Read next
+
+1. [docs/how-it-works.md](docs/how-it-works.md) - how the probe triggers and what limits its accuracy.
+2. [docs/design-notes.md](docs/design-notes.md) - which Discord requirements drove which design choice, pin map, board link.
+3. [docs/pre-order-checklist.md](docs/pre-order-checklist.md) - what must be verified before fabrication.
+4. [docs/test-plan.md](docs/test-plan.md) - bring-up and measurement plan.
+5. [docs/future-work.md](docs/future-work.md) - open items and next revisions.
+
+## Credits and license
+
+- Probe mechanism and requirements: shopkeeper and contributors in the miniMonster automation Discord (Dan Mills, Richie Rich and others).
+- Board design: generated with Claude Code driving KiCad through the KiCAD-MCP-Server and Freerouting, directed by djroomba.
+- License: not chosen yet. Until a license file is added, no reuse rights are granted.

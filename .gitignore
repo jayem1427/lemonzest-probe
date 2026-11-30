@@ -1,0 +1,17 @@
+# KiCad local/session files
+*.kicad_prl
+*-backups/
+.mcp-backups/
+fp-info-cache
+*.lck
+~*.lck
+_autosave-*
+# router and check scratch
+route.dsn
+route.ses
+fr.log
+drc.json
+_calls.json
+_sch_tmp/
+__pycache__/
+logs/
