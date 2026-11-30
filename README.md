@@ -50,6 +50,7 @@ Schematics: [board A](hardware/docs/probe_sensor_A/probe_sensor_A_schematic.pdf)
 5. [docs/setup-and-use.md](docs/setup-and-use.md) - assembly, battery, wiring to the machine, thresholds, daily use.
 6. [docs/test-plan.md](docs/test-plan.md) - bring-up and measurement plan.
 7. [docs/future-work.md](docs/future-work.md) - open items and next revisions.
+8. [docs/assembly-cost-estimate.md](docs/assembly-cost-estimate.md) - estimated cost to have the boards built.
 
 ## Credits and license
 
