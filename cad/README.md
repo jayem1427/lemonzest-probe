@@ -1,5 +1,6 @@
 # CAD
 
+- `probe_sensor_A_detailed.step`, `probe_power_B_detailed.step` - the same boards with black solder mask, pads, legend and the gold wordmark as geometry (larger files; use these for renders).
 - `probe_sensor_A.step`, `probe_power_B.step` - board models exported from KiCad, origin at the probe axis (board X = probe X, board Y = probe Z).
 - The probe mechanism itself (`probe v218`) is shopkeeper's design and is shared in the miniMonster automation Discord, channel `#lemonzest-probing-and-tool-setting`. It is not redistributed here.
 

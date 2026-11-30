@@ -8,7 +8,6 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 CLI = r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 OUT = os.path.join(ROOT, "mockup")
 FONT = os.path.join(OUT, "assets", "OpenCherry-Regular.otf")
-LOGO = os.path.join(OUT, "assets", "minimonster.jpg")
 PX = 0.025            # mm per artwork pixel
 REV = "REV 0.1"
 
@@ -30,14 +29,6 @@ def text_bitmap(s, cap_mm, tracking=-0.06):
         d.text((x, em * 0.2), c, font=font, fill=255)
         x += w + tracking * em
     return img.crop(img.getbbox())
-
-
-def logo_bitmap(width_mm):
-    im = Image.open(LOGO).convert("L")
-    mask = im.point(lambda v: 255 if v < 235 else 0)   # everything that is not the white background
-    mask = mask.crop(mask.getbbox())
-    w = int(width_mm / PX)
-    return mask.resize((w, int(mask.height * w / mask.width)), Image.LANCZOS)
 
 
 def rects(img, cx_u, cy_v, layer="F.SilkS", rot90=False):
@@ -63,18 +54,39 @@ def rects(img, cx_u, cy_v, layer="F.SilkS", rot90=False):
     return out, (w * PX, h * PX)
 
 
+GOLD = ("F.Cu", "F.Mask")      # exposed, ENIG-plated copper
+SILK = ("F.SilkS",)
 ART = {
-    "probe_sensor_A": [  # (kind, text/None, size_mm, u, v, rot90)
-        ("text", "lemonzest", 1.8, 0.0, 28.05, False),
-        ("logo", None, 4.6, 0.35, 33.9, False),
-        ("text", REV, 0.8, 0.35, 30.6, False),
+    "probe_sensor_A": [  # (kind, text, cap height mm, u, v, rot90, layers)
+        ("text", "lemonzest", 1.8, 0.0, 28.05, False, GOLD),
+        ("text", "SENSOR", 0.8, 0.35, 34.6, False, SILK),
+        ("text", REV, 0.8, 0.35, 33.2, False, SILK),
     ],
     "probe_power_B": [
-        ("text", "WIRELESS", 0.8, -4.6, 31.6, False),
-        ("text", "TOUCH PROBE", 0.8, -4.0, 30.45, False),
-        ("text", REV, 0.8, 5.7, 33.2, True),
+        ("text", "WIRELESS", 0.8, -4.6, 31.6, False, SILK),
+        ("text", "TOUCH PROBE", 0.8, -4.0, 30.45, False, SILK),
+        ("text", REV, 0.8, 5.7, 33.2, True, SILK),
     ],
 }
+STACK = {"probe_sensor_A": [("F.Cu", 0.035), ("prepreg", 0.1), ("In1.Cu", 0.0175), ("core", 0.475), ("In2.Cu", 0.0175), ("prepreg", 0.1), ("B.Cu", 0.035)],
+         "probe_power_B": [("F.Cu", 0.035), ("core", 0.51), ("B.Cu", 0.035)]}
+
+
+def stackup(name):
+    """Black solder mask, white legend, ENIG finish."""
+    o = ['(stackup', '(layer "F.SilkS" (type "Top Silk Screen") (color "White"))', '(layer "F.Paste" (type "Top Solder Paste"))',
+         '(layer "F.Mask" (type "Top Solder Mask") (color "Black") (thickness 0.01))']
+    n = 0
+    for lay, th in STACK[name]:
+        if lay.endswith(".Cu"):
+            o.append('(layer "%s" (type "copper") (thickness %s))' % (lay, th))
+        else:
+            n += 1
+            o.append('(layer "dielectric %d" (type "%s") (thickness %s) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))' % (n, lay, th))
+    o += ['(layer "B.Mask" (type "Bottom Solder Mask") (color "Black") (thickness 0.01))', '(layer "B.Paste" (type "Bottom Solder Paste"))',
+          '(layer "B.SilkS" (type "Bottom Silk Screen") (color "White"))', '(copper_finish "ENIG")', '(dielectric_constraints no)', ')']
+    return (chr(10) + chr(9) + chr(9)).join(o)
+
 
 for name, items in ART.items():
     d = os.path.join(OUT, name)
@@ -84,14 +96,21 @@ for name, items in ART.items():
     p = os.path.join(d, name + ".kicad_pcb")
     t = open(p, encoding="utf-8").read()
     add = []
-    for kind, s, size, u, v, rot in items:
-        img = text_bitmap(s, size) if kind == "text" else logo_bitmap(size)
-        r, dims = rects(img, u, v, rot90=rot)
-        add += r
-        print(name, kind, s or "logo", "%.1f x %.1f mm" % dims, len(r), "rects")
+    for kind, txt, size, u, v, rot, layers in items:
+        img = text_bitmap(txt, size)
+        for layer in layers:
+            r, dims = rects(img, u, v, layer=layer, rot90=rot)
+            add += r
+        print(name, txt, "%.1f x %.1f mm" % dims, "/".join(layers))
+    k = t.index("(setup")
+    t = t[:k + 6] + chr(10) + chr(9) + chr(9) + stackup(name) + t[k + 6:]
     i = t.rindex(")")
     open(p, "w", encoding="utf-8").write(t[:i] + "\n".join(add) + "\n" + t[i:])
     for side, tag in (("top", "outer"), ("bottom", "inner")):
         subprocess.run([CLI, "pcb", "render", "--side", side, "--width", "1600", "--height", "1300", "--zoom", "0.95",
                         "--quality", "high", "-o", os.path.join(OUT, "%s_%s_branded.png" % (name, tag)), p], capture_output=True)
+    r = subprocess.run([CLI, "pcb", "export", "step", "--subst-models", "--user-origin", "100x137mm", "--force", "--include-tracks",
+                        "--include-pads", "--include-silkscreen", "--include-soldermask", "-o", os.path.join(OUT, name + "_detailed.step"), p],
+                       capture_output=True, text=True)
+    print((r.stdout + r.stderr).strip().splitlines()[-1][:120])
 print("done")

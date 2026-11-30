@@ -42,15 +42,20 @@ this repo holds the two circuit boards that bolt onto it, their documentation, a
 Schematics: [board A](hardware/docs/probe_sensor_A/probe_sensor_A_schematic.pdf),
 [board B](hardware/docs/probe_power_B/probe_power_B_schematic.pdf).
 
-## Branding mock-up
+## Look: black board, gold wordmark
 
-A silkscreen concept for the outer faces: "lemonzest" in Open Cherry with tightened spacing, the miniMonster
-logo, "WIRELESS TOUCH PROBE" and a revision mark. It is a rendering only (`hardware/mockup/`, made by
-`hardware/tools/silk_mockup.py`); the fabrication files do not carry it yet.
+The intended finish: black solder mask, white legend, and "lemonzest" in Open Cherry (tightened spacing) as
+exposed ENIG gold on the tab of board A, plus "WIRELESS TOUCH PROBE" and a revision mark. No miniMonster logo
+appears on these open-source boards - the mM mark is shopkeeper's trademark. This is a rendering only
+(`hardware/mockup/`, made by `hardware/tools/silk_mockup.py`); the fabrication files do not carry it yet, and
+the JLCPCB quote was for green mask with lead-free HASL.
 
 | Board A | Board B |
 |---|---|
 | ![A branded](docs/images/probe_sensor_A_outer_branded.png) | ![B branded](docs/images/probe_power_B_outer_branded.png) |
+
+Detailed STEP models with mask, pads, legend and the gold lettering are in `cad/*_detailed.step`; the Fusion
+images above and below come from those.
 
 ## Read next
 

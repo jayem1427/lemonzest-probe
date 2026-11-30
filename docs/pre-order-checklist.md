@@ -3,7 +3,7 @@
 Nothing here has been built. Work through this list before sending files to a fab.
 
 1. **MLX90393 pinout - verified.** Checked pin by pin against the Melexis datasheet rev 012 (Nov 2025), section 7: all 16 pins and the exposed pad match `hardware/lib/ProbeLib.kicad_sym`. The datasheet recommends tying the unused N/C pins to ground; on this board they float, which it permits.
-2. **Surface finish.** ENIG puts nickel next to the magnetometers. Order HASL-LF, OSP or immersion silver for board A.
+2. **Surface finish and the gold wordmark.** The intended look is black mask with an ENIG gold "lemonzest" on the tab of board A. ENIG contains a nickel layer, and that tab is directly behind the lower magnetometer - the area kept clear for a mu-metal patch. Nickel there may offset or disturb the sensor. Before committing: test an ENIG board against a HASL/OSP one (test plan stage 3), or move the gold lettering away from the sensors, or print the wordmark in white legend instead.
 3. **USB-C part.** Footprint is HRO TYPE-C-31-M-12; the GCT USB4105 has the same pad and peg positions and its 3D model is the one shown. The connector mouth overhangs the board edge by 0.8 mm. Confirm against the part you buy.
 4. **IR LEDs.** Footprint is 0603 (e.g. Everlight IR19-21C); 33 ohm gives roughly 70 mA per LED from the cell. Change value/footprint if you pick a side-looking or higher-power emitter.
 5. **Protection trip current.** DW01A with two DMN2075U trips at roughly 1 A - far above what a 35 mAh cell should deliver, so it is short-circuit protection only. Over-charge (4.3 V) and over-discharge (2.4 V) cut-offs are the useful part.
