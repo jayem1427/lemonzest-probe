@@ -55,8 +55,8 @@ Rev 0.1 is kept at the git tag `rev0.1`.
 
 | | Outer face | Inner face |
 |---|---|---|
-| Board A | ![A outer](docs/images/fusion_board_A_outer_rev02.png) | ![A inner](docs/images/fusion_board_A_inner_rev02.png) |
-| Board B | ![B outer](docs/images/fusion_board_B_outer_rev02.png) | ![B inner](docs/images/fusion_board_B_inner_rev02.png) |
+| Board A | ![A outer](docs/images/fusion_board_A_outer_rev02.png) | ![A inner](docs/images/fusion_board_A_inner_rev02b.png) |
+| Board B | ![B outer](docs/images/fusion_board_B_outer_rev02b.png) | ![B inner](docs/images/fusion_board_B_inner_rev02.png) |
 
 Schematics: [board A](hardware/docs/probe_sensor_A/probe_sensor_A_schematic.pdf),
 [board B](hardware/docs/probe_power_B/probe_power_B_schematic.pdf).
