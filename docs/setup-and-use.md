@@ -1,6 +1,6 @@
 # Setup and use
 
-> **Rev 0.3 note.** This page was written for rev 0.1 and has not been fully revised. Differences that matter: the link is now 1 VBUS, 2 GND, 3 BAT, 4 PMID, 5 IR_K, 6 TRIG_OUT, 7 GND, 8 GND; the charger is on board A; there is no USB data, so settings and logs go through the debugger; the battery pads are square = B-, round = B+; a new cell leaves the charger in ship mode until USB is plugged in once.
+> **Rev 0.4 note.** This page was written for rev 0.1 and has not been fully revised. Differences that matter: board A works alone and the cell solders to J4 on board A (square pad = B-, round pad = B+); board B is optional and joins on four wires (1 PMID, 2 IR_K, 3 TRIG_OUT, 4 GND); the wired output J3 on board B is two holes (output, ground); there is no USB data, so settings and logs go through the debugger; the battery pads are square = B-, round = B+; a new cell leaves the charger in ship mode until USB is plugged in once.
 
 Everything here describes the intended procedure for an **unbuilt, untested** design. Follow
 [test-plan.md](test-plan.md) on the first unit rather than trusting these steps blindly.

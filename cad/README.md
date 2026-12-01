@@ -1,8 +1,8 @@
 # CAD
 
-- `probe_sensor_A_detailed.step`, `probe_power_B_detailed.step` - the rev 0.3 boards with black solder mask, pads, legend and the gold wordmark as geometry (larger files; use these for renders).
+- `probe_sensor_A_detailed.step`, `probe_power_B_detailed.step` - the rev 0.4 boards with black solder mask, pads, legend and the gold wordmark as geometry (larger files; use these for renders).
 - `probe_sensor_A.step`, `probe_power_B.step` - plain board models exported from KiCad, origin at the probe axis (board X = probe X, board Y = probe Z).
-- The probe mechanism itself (`probe v218`) is shopkeeper's design and is shared in the miniMonster automation Discord, channel `#lemonzest-probing-and-tool-setting`. It is not redistributed here.
+- The probe mechanism itself (`probe mule v201`; rev 0.3 and earlier were drawn to `probe v218`) is shopkeeper's design and is shared in the miniMonster automation Discord, channel `#lemonzest-probing-and-tool-setting`. It is not redistributed here.
 
 ## Placing the boards in the probe model
 
@@ -20,7 +20,7 @@ Both boards are 0.8 mm thick. Board B was 0.6 mm in `probe v218`, so its outer f
 the battery clip.
 
 Notes on the models: the link and output holes appear as pin headers (they are bare wire holes). The magnetometer
-and small-FET bodies are scaled stand-ins. The battery leads are not modelled; they solder into J2 on board B
+and small-FET bodies are scaled stand-ins. The battery leads are not modelled; they solder into J4 on board A
 (square pad B-, round pad B+).
 
 ## Making the Fusion model look like the KiCad render

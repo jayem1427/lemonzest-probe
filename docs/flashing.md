@@ -1,11 +1,11 @@
-# Firmware and flashing - rev 0.3
+# Firmware and flashing - rev 0.4
 
-**There is no firmware for rev 0.3 yet.** The rev 0.1 firmware (`firmware/rev0.1-stm32/`) was written for the
+**There is no firmware for rev 0.4 yet.** The rev 0.1 firmware (`firmware/rev0.1-stm32/`) was written for the
 STM32L412 and the MLX90393 and will not run on this board. It is kept as a reference for the trigger logic.
 
 ## What the firmware has to do
 
-| Area | Rev 0.3 |
+| Area | Rev 0.4 |
 |---|---|
 | MCU | MSPM0G3519 (or G3507), TI MSPM0 SDK or a Rust HAL; no USB |
 | Charger | BQ25155 at I2C 0x6B on PA9 (SDA) / PA11 (SCL). Drive BQ_LP (PA7) high and wait 1 ms before talking to it on battery |
@@ -13,7 +13,8 @@ STM32L412 and the MLX90393 and will not run on this board. It is kept as a refer
 | Magnetometers | MLX90394, address 0x10, one bus each (PA0/PA1 and PA16/PA15) |
 | Accelerometer | LIS2DW12 on SPI (CS on PA14, interrupt on PA17) |
 | Status LEDs | LED_1 (PA21, blue), LED_2 (PA22, white): drive low for on, leave the pin open for off |
-| IR and trigger | IR_TX (PA10) and TRIG_OUT (PA8) are active-high FET gates |
+| IR and trigger | IR_TX (PA10) and TRIG_OUT (PA8) are active-high FET gates. IR_TX switches every IR LED (about 0.5 A in total): pulse only, never hold it high |
+| IR codes | at least four: ready, hit, alarm, battery low (shopkeeper). k1 suggests the UART's IrDA mode on PA10; not confirmed for the G3519 |
 | Battery voltage | read from the BQ25155 ADC; there is no divider |
 | Sleep | sensor rail off, BQ_LP low, MCU in SHUTDOWN, wake on PA17 or PA18 |
 | Watchdog | the BQ25155 resets its registers to defaults if it is not spoken to for 50 s; the defaults are safe |

@@ -149,3 +149,69 @@ These were caught by a check before anything was pushed, which is the point of t
 [logic-checks.md](logic-checks.md). It applies every stated rule to every part: a rule that is not kept by the
 whole design is reported as "not claimed" and must not be used to reject an alternative. Run against the rev 0.2
 netlist it reports the duplicated IR FET and the chip-scale regulator.
+
+---
+
+# Round 3: the discussion of 2026-11-30 (2:39 AM to 6:28 PM) and rev 0.4
+
+## What was said, and what rev 0.4 did
+
+| # | Who | Point | Rev 0.4 |
+|---|---|---|---|
+| 1 | k1, 2:39 AM | The FET symbol carried the datasheet and description of a different, 12 V part. "you actually do need the 30V to do 24V triggers" | Fixed. The fitted part was already the 30 V CSD17381F4; its schematic fields now say so, and a check compares the rating with the 24 V it switches |
+| 2 | k1, 2:41 AM | The XB6042 protector could stay as an unfitted part with a resistor bypass | Done: U7, R22, C18 not fitted; R23 (0R) fitted |
+| 3 | k1, 2:44 AM | The MSPM0 UART has IrDA, better than a home-made modulation | IR_TX is already on a UART transmit pin (PA10). Not confirmed for the G3519; firmware item |
+| 4 | shopkeeper, 2:43 AM | IR sends at least four codes: ready, hit, alarm, battery low | Firmware item; recorded in [flashing.md](flashing.md) |
+| 5 | k1, 2:55 AM | Pin headers and loose wires are a poor link; use rigid-flex, or a flex with DF40 connectors | Not done. The link went from 8 wires to 4 and board B became optional |
+| 6 | shopkeeper, 3:20 AM | Any link has to run inside the body, through the slot | Four thin wires through the body window. No connector has to pass through it |
+| 7 | k1, 3:45 and 4:17 AM | Put all the charging on the MCU board; "very little justification for a dedicated PCB" for what is left | Done for board A. Board B kept as an option, at shopkeeper's and the owner's request |
+| 8 | shopkeeper, 4:16 AM | Not changing the battery now; LEDs are fine if wide-angle with some on each side | Two right-angle LEDs fire out of the left and right edges |
+| 9 | k1, 5:01 AM | 0.6 mm is an exotic thickness; use 0.8 or 1.0 mm | Already 0.8 mm on both |
+| 10 | shopkeeper, 5:11 AM | Wants 100 % assembly by JLC; dislikes even soldering the battery | Board A needs only the two cell wires. Board B needs four more, which is one reason it is optional |
+| 11 | shopkeeper, 12:42 PM | Back to the two-board mule; leave the back board off if everything fits on the sensor side; battery clip in a printed back shell; IR LEDs on the front board, front and back, at the edges | Done, with one difference: the inner-face LEDs fire sideways, not backward (backward looks into the body) |
+| 12 | Dan Mills, 1:31 PM | A DXF with outline, mounting holes and magnetometer centres | Added in `hardware/docs/mech/` |
+| 13 | shopkeeper, 1:46 PM | `probe mule v201`; "mechanically, this mule design is final" | Boards redrawn to it. Board A's tab is 0.75 mm shorter; resistors near it moved |
+| 14 | k1, 4:00 PM | Remaining changes are small: unify capacitor and resistor values to remove BOM lines | 1 uF merged into 2.2 uF, 47k into 10k. The BOM is still 24 lines because two parts were added |
+| 15 | k1, 6:24 PM | A fitted flex is probably beyond Claude's layout ability | Agreed; not attempted. See [limitations.md](limitations.md) |
+| 16 | Dan Mills, 1:34 PM | "I don't like Claude for this sort of electronics" | See [limitations.md](limitations.md) |
+
+## One board or two
+
+k1 argued for one board with LEDs on wires. Shopkeeper settled on the two-board mule with the back board left off
+if it is not needed. Rev 0.4 does both: board A is complete, and board B is a simple add-on.
+
+What board B still buys on a test mule:
+
+- IR coverage of the wedge directly behind the probe.
+- A wired output, so the trigger can be tested against a controller before any IR receiver exists.
+
+What it costs: four hand-soldered wires and a second board in the panel. If the wired output turns out to be the
+only reason anyone fits it, it should move to board A and board B should go.
+
+## What earlier write-ups got wrong, found this round
+
+1. **A part described as something else.** The BOM said CSD17381F4 (30 V) while the schematic symbol's description
+   and datasheet link were for the CSD13380F3 (12 V). Two files in the same revision disagreed. k1 found it.
+2. **The round 2 log stopped at 2:33 AM.** k1 wrote three more messages by 2:41 AM (the FET, the protector
+   option, "I think I am probably satisfied with this"). Rev 0.3 removed the protector outright when he had
+   already softened that to "keep it, not fitted".
+3. **The periodic Discord check was reported as working.** Every scheduled run failed, because a scheduled run
+   cannot be given permission to look at the Discord window. Nothing was read between 2:36 AM and the manual
+   read for this revision.
+4. **"Datasheet minimum capacitance: PASS" was weaker than it read.** The check added nominal values. A 6.3 V
+   capacitor on a 4 to 5 V net delivers well under its printed value.
+
+## Slips caught by the checks while making rev 0.4
+
+- After merging 1 uF into 2.2 uF, the new derating check flagged the USB input capacitor: a 2.2 uF 6.3 V part at
+  5 V is likely under the charger's 1 uF minimum. It is now 10 uF (a value already on the BOM).
+- The first routing of the protector parts shorted two nets under the MCU; the rule check caught it and the parts
+  were moved.
+- A resistor for the left LED was placed 0.1 mm from a Tag-Connect hole; moved.
+
+## Checks added
+
+Board A works with board B absent; either/or parts are not both fitted; FET rating against the switched voltage;
+schematic fields name the fitted part; IR pulse current against the cell and the hold-up capacitors; capacitors
+above half their rated voltage; outline, holes and sensor positions against the Fusion model; side-firing LEDs
+point out of the edge.

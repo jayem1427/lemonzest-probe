@@ -214,6 +214,10 @@ class Sheet:
             print("\n".join(bad)[:1500])
         t = open(sch, encoding="utf-8").read()
         t = t.replace('(paper "A4")', '(paper "A3")')
+        # the stock CSD13380F3 graphic is reused for the CSD17381F4 (same pinout): carry the right part data
+        t = t.replace("csd13380f3.pdf", "csd17381f4.pdf")
+        t = re.sub(r'"3\.6A Id, 12V Vds, N-Channel MOSFET[^"]*"',
+                   '"TI CSD17381F4: 30 V N-channel FemtoFET, 117 mOhm, LGA 1.0 x 0.6 mm, gate ESD protection (pins 1 G, 2 S, 3 D)"', t)
         t = re.sub(r'\(pin output (line\s+\(at [^)]*\)\s+\(length [^)]*\)\s+\(name "MISO")', r'(pin tri_state \1', t)
         i = t.rindex("(sheet_instances") if "(sheet_instances" in t else t.rindex(")")
         t = t[:i] + self.sexpr() + "\t" + t[i:]
@@ -336,14 +340,15 @@ def led_block(S, x, y, d, r):
     S.lbl(p, S.parts[r][3]["2"], stub=2.54)
 
 
-def ir_block(S, x, y, d1, d2, r1, r2, c, q=None, rp=None):
+def ir_block(S, x, y, d1, d2, r1, r2, c=None, q=None, rp=None):
     S.lbl((x - 10.16, y, 180), "PMID", stub=0)
-    S.wire((x - 10.16, y), (x + 30.48, y))
+    S.wire((x - 10.16, y), (x + (30.48 if c else 15.24), y))
     p = S.inline(r1, (x, y, 270), gap=2.54)
     k1 = S.inline(d1, p, gap=2.54, near="2")
     p = S.inline(r2, (x + 15.24, y, 270), gap=2.54)
     k2 = S.inline(d2, p, gap=2.54, near="2")
-    chain_down(S, (x + 30.48, y), [c], "pwr", "GND")
+    if c:
+        chain_down(S, (x + 30.48, y), [c], "pwr", "GND")
     S.wire(k1, (k1[0], k1[1] + 2.54), (k2[0], k1[1] + 2.54))
     if q:
         fet_low(S, q, k2[0], y + 43.18, "IR_TX", rp, drain_from=k2)
@@ -354,14 +359,10 @@ def ir_block(S, x, y, d1, d2, r1, r2, c, q=None, rp=None):
 
 def draw_B():
     S = Sheet("B")
-    S.text("LemonZest touch probe - BOARD B rev 0.3 (back, battery-clip side): battery, IR LEDs, wired output", 20, 16, 3)
-    S.text("LINK TO BOARD A (8 wires)", 20, 30)
+    S.text("LemonZest touch probe - BOARD B rev 0.4 (back, optional): rear IR LEDs and the wired test output", 20, 16, 3)
+    S.text("LINK TO BOARD A (4 wires: PMID, IR_K, TRIG_OUT, GND)", 20, 30)
     link(S, "J1", 60, 50)
-    S.text("BATTERY PADS (square = B-, round = B+).  Charger and protection are in the BQ25155 on board A", 20, 105)
-    S.place("J2", 40, 130, 180)
-    S.lbl("J2.1", "GND", stub=5.08)
-    S.lbl("J2.2", "BAT", stub=5.08)
-    S.decap("C1", 81.28, 129.54, "BAT")
+    S.text("The cell, charger and everything else are on board A; the probe works without this board.", 20, 105)
     S.text("IR TRANSMIT 2x 940 nm (outer face); the one switching FET is on board A", 215, 30)
     ir_block(S, 241.3, 44.45, "D2", "D3", "R4", "R5", "C4")
     S.text("WIRED TEST OUTPUT  open-drain FemtoFET", 215, 150)
@@ -369,12 +370,11 @@ def draw_B():
     S.place("J3", 289.56, 170.18)
     S.wire(d, (d[0], S.pin("J3.1")[1]), "J3.1")
     S.lbl("J3.2", "GND", stub=2.54)
-    S.lbl("J3.3", "VBUS", stub=15.24)
     S.text("MOUNTING (H1-H3 standoffs, H4-H5 battery clip screws)", 20, 190)
     for i, h in enumerate(("H1", "H2", "H3", "H4", "H5")):
         S.place(h, 30 + i * 15, 205)
     S.text("ERC power flags", 20, 230)
-    for i, n in enumerate(("VBUS", "GND")):
+    for i, n in enumerate(("GND",)):
         S.flag(30 + i * 22, 245, n)
     return S
 
@@ -395,7 +395,7 @@ def sensor(S, ref, n, cx, cy, cap):
 
 def draw_A():
     S = Sheet("A")
-    S.text("LemonZest touch probe - BOARD A rev 0.3 (front): sensors, MCU, charger and power path", 20, 16, 3)
+    S.text("LemonZest touch probe - BOARD A rev 0.4 (front): the whole probe - sensors, MCU, charger, cell pads, IR", 20, 16, 3)
     # ---------------- MCU
     S.text("MCU  MSPM0G3519 (VQFN-32; G3507 fits too), 1.8 V, SWD", 150, 36)
     S.place("U1", 215.9, 88.9)
@@ -440,7 +440,7 @@ def draw_A():
     S.text("STATUS LEDS  PMID -> LED -> R -> pin", 20, 180)
     led_block(S, 45.72, 190.5, "D1", "R13")
     led_block(S, 76.2, 190.5, "D2", "R15")
-    S.text("IR TRANSMIT  one FET for all four LEDs", 105, 180)
+    S.text("IR TRANSMIT  D3 D4 face forward; one FET for every IR LED", 105, 180)
     ir_block(S, 124.46, 190.5, "D3", "D4", "R17", "R18", "C10", "Q3", "R19")
     # ---------------- charger / power path
     S.text("CHARGER + POWER PATH  BQ25155 (I2C 0x6B).  /CE /INT /PG NC ADCIN open", 172, 176)
@@ -500,8 +500,23 @@ def draw_A():
     S.wire(sh, g1)
     S.pwr(g1, "GND")
     # ---------------- link, mechanical, flags
-    S.text("LINK TO BOARD B (8 wires)", 365, 186)
-    link(S, "J2", 401.32, 209.55)
+    S.text("SIDE-FIRING IR  D5 left edge, D6 right edge", 362, 186)
+    ir_block(S, 375.92, 196.85, "D5", "D6", "R24", "R25")
+    S.text("LINK TO OPTIONAL BOARD B (4 wires)", 362, 250)
+    link(S, "J2", 401.32, 266.7)
+    # ---------------- cell
+    S.text("CELL PADS  J4.1 = B-, J4.2 = B+.  R23 bypasses the", 95, 36)
+    S.text("unfitted protector U7 (fit U7 R22 C18, remove R23)", 95, 41)
+    S.place("J4", 104.14, 53.34, 180)
+    S.lbl("J4.1", "BAT_N", stub=5.08)
+    S.lbl("J4.2", "BAT", stub=5.08)
+    S.lbl((101.6, 66.04, 90), "BAT_N", stub=2.54)
+    chain_down(S, (101.6, 66.04), ["R23"], "pwr", "GND")
+    S.place("U7", 137.16, 53.34)
+    for pin, net in S.parts["U7"][3].items():
+        S.lbl("U7." + pin, net, stub=2.54)
+    pullup(S, 116.84, 68.58, "R22", "XB_VDD", rail="BAT")
+    S.decap("C18", 134.62, 73.66, "XB_VDD", "BAT_N")
     S.text("MOUNTING", 105, 262)
     for i, h in enumerate(("H1", "H2", "H3")):
         S.place(h, 113 + i * 12, 272)

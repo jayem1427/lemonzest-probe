@@ -17,7 +17,7 @@ LCSC = {"LIS2DW12TR": "C189624", "CSD17381F4": "C2869182", "MCP73831T-2ACI/MC": 
         "TPS62840YBGR": "C2071139", "GT-USB-7010ASV": "C2988369", "2u2": "C12530",
         "100n": "C1525", "4u7": "C23733", "22u": "C59461", "RED": "C2286", "GREEN": "C12624", "IR940": "C93768",
         "10k": "C25744", "5k1": "C25905", "1M": "C26083", "100k": "C25741", "47k": "C25792", "100R": "C25076", "33R": "C23140",
-        "ZERO": "C49234121", "BLUE": "C2986058", "WHITE": "C2290", "1u": "C52923"}
+        "ZERO": "C49234121", "IR940-SIDE": "C5879342", "0R": "C17168", "BLUE": "C2986058", "WHITE": "C2290", "1u": "C52923"}
 DESC = {"100n": "100nF 16V X7R 0402", "4u7": "4.7uF 6.3V X5R 0402", "22u": "22uF 6.3V X5R 0603", "10u": "10uF 6.3V X5R 0402",
         "470n": "470nF 10V X5R 0402", "10n": "10nF 16V X7R 0402", "2u2": "2.2uF 6.3V X5R 0402",
         "10k": "10k 1% 0402", "5k1": "5.1k 1% 0402", "100k": "100k 1% 0402", "1M": "1M 1% 0402", "47k": "47k 1% 0402",
@@ -26,7 +26,7 @@ DESC = {"100n": "100nF 16V X7R 0402", "4u7": "4.7uF 6.3V X5R 0402", "22u": "22uF
         "MSPM0G3519SRHBR": "TI MSPM0G3519SRHBR VQFN-32 (not in JLCPCB stock - order from TI; MSPM0G3507SRHBR C20618748 is pin-compatible)",
         "MLX90394RLD-AAA-000": "Melexis MLX90394RLD-AAA-000-RE UTDFN-6 (not in JLCPCB stock - global sourcing / consign)",
         "LIS2DW12TR": "LIS2DW12TR LGA-12", "CSD17381F4": "TI CSD17381F4 FemtoFET 1.0x0.6", "MCP73831T-2ACI/MC": "MCP73831T-2ACI/MC DFN-8 2x3",
-        "XB6042Q2SV": "XB6042Q2SV DFN1x1-4", "1u": "1uF 10V X5R 0402", "BLUE": "LED blue 0603", "WHITE": "LED white 0603",
+        "XB6042Q2SV": "XB6042Q2SV DFN1x1-4", "0R": "0R 1% 0402 jumper", "IR940-SIDE": "IR LED 940nm right-angle 3.0x1.0 (Kingbright APA3010F3C-GX)", "1u": "1uF 10V X5R 0402", "BLUE": "LED blue 0603", "WHITE": "LED white 0603",
         "BQ25155YFPR": "TI BQ25155YFPR DSBGA-20 0.4 mm pitch (not found in JLCPCB stock search - order from TI)",
         "TPS7A0218PDQNR": "TI TPS7A0218PDQNR X2SON-4 1x1 (not found in JLCPCB stock search - order from TI)", "TPS62840YBGR": "TPS62840YBGR WCSP-6", "GT-USB-7010ASV": "G-Switch GT-USB-7010ASV USB-C 16P"}
 

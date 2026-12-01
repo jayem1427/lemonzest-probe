@@ -1,4 +1,4 @@
 (fp_lib_table
   (version 7)
-  (lib (name "ProbeFP")(type "KiCad")(uri "${KIPRJMOD}/../lib/ProbeFP.pretty")(options "")(descr "Project footprints"))
+  (lib (name "ProbeFP")(type "KiCad")(uri "C:/Users/jonat/Fusion-Essentials/outputs/probe-pcb/lib/ProbeFP.pretty")(options "")(descr ""))
 )

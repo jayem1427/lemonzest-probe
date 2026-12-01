@@ -79,7 +79,7 @@ board A and board B side by side in a frame with break-off tabs, tooling holes a
 unchanged electrically; it simply gains two unused inner layers and 0.2 mm of thickness. Upload files are in
 `hardware/panel/jlcpcb/` (Gerber zip, BOM, placement).
 
-![Panel](images/panel_top_rev03.png)
+![Panel](images/panel_top_rev04.png)
 
 Bare-panel price read from JLCPCB's live calculator on 2026-11-29 (5 panels, 4-layer, 0.8 mm, "2 designs",
 "Panel by Customer", default finish):

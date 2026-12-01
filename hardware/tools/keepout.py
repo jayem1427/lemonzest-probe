@@ -16,5 +16,11 @@ for fp in b.GetFootprints():
         if v < vmax and u0 < 2.0 and u1_ > -2.0:
             bad.append(fp.GetReference())
             break
-json.dump({"strip_mm": 2.0, "below_v": round(vmax, 2), "parts_inside": sorted(bad)}, open(os.path.join(ROOT, "probe_sensor_A", "keepout.json"), "w"))
-print("clear strip: parts inside =", sorted(bad))
+side = {}
+for ref, want in (("D5", -1), ("D6", 1)):   # right-angle IR LEDs: pad 3 sits behind the lens
+    pp = {p.GetNumber(): p.GetPosition() for p in b.FindFootprintByReference(ref).Pads()}
+    back = pp["3"].x - (pp["1"].x + pp["2"].x) / 2
+    edge = 11.75 - abs((pp["1"].x + pp["2"].x) / 2e6 - 100)
+    side[ref] = {"faces_out": bool((back > 0) != (want > 0)), "pads_to_edge_mm": round(edge, 2)}
+json.dump({"strip_mm": 2.0, "below_v": round(vmax, 2), "parts_inside": sorted(bad), "side_leds": side}, open(os.path.join(ROOT, "probe_sensor_A", "keepout.json"), "w"))
+print("clear strip: parts inside =", sorted(bad), "side LEDs", side)

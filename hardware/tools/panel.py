@@ -17,7 +17,7 @@ TMP = os.path.join(OUT, "_src")
 GAP, RAIL = mm(3), mm(5)
 
 # tight zone rectangles so one board's pours cannot spill onto the neighbour or the frame
-ZONE = {"probe_sensor_A": "(xy 88.25 89.49) (xy 111.75 89.49) (xy 111.75 110.53) (xy 88.25 110.53)",
+ZONE = {"probe_sensor_A": "(xy 88.25 89.49) (xy 111.75 89.49) (xy 111.75 109.78) (xy 88.25 109.78)",
         "probe_power_B": "(xy 88.25 89.49) (xy 111.75 89.49) (xy 111.75 107.28) (xy 88.25 107.28)"}
 
 

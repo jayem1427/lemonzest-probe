@@ -1,80 +1,92 @@
 # LemonZest touch probe - electronics
 
 Test-bed electronics for the LemonZest wireless touch probe being designed in the miniMonster automation
-Discord (`#lemonzest-probing-and-tool-setting`). The probe mechanics are shopkeeper's design (`probe v218`);
-this repo holds the two circuit boards that bolt onto it, their documentation, and the plan for proving them out.
+Discord (`#lemonzest-probing-and-tool-setting`). The probe mechanics are shopkeeper's design (`probe mule v201`);
+this repo holds the circuit boards that bolt onto it, their documentation, and the plan for proving them out.
 
-**Status: rev 0.3, untested design.** Nothing here has been built or powered, and there is no firmware for this
-revision yet. Read [docs/pre-order-checklist.md](docs/pre-order-checklist.md) before ordering boards.
+**Status: rev 0.4, untested design.** Nothing here has been built or powered, and there is no firmware for this
+revision yet. Read [docs/limitations.md](docs/limitations.md) and
+[docs/pre-order-checklist.md](docs/pre-order-checklist.md) before ordering boards.
 
-Rev 0.3 follows k1's second review on 2026-11-30. [docs/feedback-review.md](docs/feedback-review.md) covers both
-review rounds, including where the rev 0.2 write-up contradicted itself.
-Earlier revisions are kept at the git tags `rev0.1` and `rev0.2`.
+Rev 0.4 follows the discussion of 2026-11-30 (k1, shopkeeper, Dan Mills). The short version:
+
+- **Board A is now the whole probe.** Sensors, MCU, charger, USB, cell pads and four IR LEDs are all on it.
+- **Board B is optional.** It adds two rear-facing IR LEDs and the wired test output, on four wires.
+- The boards are drawn to the final mule model, `probe mule v201`.
+
+[docs/feedback-review.md](docs/feedback-review.md) covers all three review rounds, including what earlier write-ups
+got wrong. Earlier revisions are kept at the git tags `rev0.1`, `rev0.2` and `rev0.3`.
 
 | Board A, outer face | Board A, inner face |
 |---|---|
-| ![A outer](docs/images/probe_sensor_A_outer_rev03.png) | ![A inner](docs/images/probe_sensor_A_inner_rev03.png) |
+| ![A outer](docs/images/probe_sensor_A_outer_rev04.png) | ![A inner](docs/images/probe_sensor_A_inner_rev04.png) |
 
 | Board B, outer face | Board B, inner face |
 |---|---|
-| ![B outer](docs/images/probe_power_B_outer_rev03.png) | ![B inner](docs/images/probe_power_B_inner_rev03.png) |
+| ![B outer](docs/images/probe_power_B_outer_rev04.png) | ![B inner](docs/images/probe_power_B_inner_rev04.png) |
 
 These are renderings with the intended finish (black mask, gold "lemonzest" wordmark); the wordmark is not in the
-fabrication files. No miniMonster logo appears on these open-source boards - the mM mark is shopkeeper's trademark.
+fabrication files. Unfitted option parts are drawn as if fitted, the two side-firing LEDs have no 3D model (bare
+pads at the left and right edges of the inner face), and the link holes are drawn with a pin header.
+No miniMonster logo appears on these open-source boards - the mM mark is shopkeeper's trademark.
 
 ## What changed
 
-| | Rev 0.1 | Rev 0.2 | Rev 0.3 |
+| | Rev 0.2 | Rev 0.3 | Rev 0.4 |
 |---|---|---|---|
-| MCU | STM32L412, USB bootloader | TI MSPM0G3519, SWD | same |
-| Magnetometers | 2x MLX90393 (SPI) | 2x MLX90394 (I2C), fed from an MCU pin | fed from the charger's switched 1.8 V output |
-| Charger, protection, regulator | three parts, 3.3 V linear | three parts, 1.8 V switching | one BQ25155 plus a 25 nA TPS7A02 for the MCU |
-| Battery voltage | divider | divider (300 nA) | read from the BQ25155 |
-| LED drive | pin sinks | one FET per LED | status LEDs straight from pins; one FET for all four IR LEDs |
-| Board B | regulator, charger | charger, protector, regulator, LEDs | battery pads, two IR LEDs, test output |
-| Sleep budget | not counted | not counted | 577 nA (see logic checks) |
-| Layers | 4 and 2 | 6 on both | 6 on both, one via-in-pad |
-| Panel | one probe | two probes | two probes |
+| Mechanical model | probe v218 | probe v218 | probe mule v201 (board A tab 0.75 mm shorter) |
+| Board A | sensors, MCU | plus charger and regulator | plus cell pads and four IR LEDs: works alone |
+| Board B | charger, protector, regulator, LEDs | battery pads, two IR LEDs, test output | optional: two rear IR LEDs, test output |
+| Link between boards | 8 wires | 8 wires | 4 wires (PMID, IR_K, TRIG_OUT, GND) |
+| IR LEDs | 2 + 2, one FET each board | 2 + 2, one FET | 2 forward + 2 side-firing on A, 2 rear on B, one FET |
+| Cell protection | XB6042 | none (BQ25155 only) | XB6042 footprint, not fitted, bypassed by a 0R |
+| MCU | TI MSPM0G3519, SWD | same | same |
+| Charger and regulator | three parts | one BQ25155 plus a 25 nA TPS7A02 | same |
+| Sleep budget | not counted | 577 nA | 577 nA (see logic checks) |
+| Layers | 6 on both | 6 on both, one via-in-pad | same |
+| Assembly BOM | - | 24 lines | 24 lines (two values merged, two parts added) |
 
 ## What is here
 
 | Path | Contents |
 |---|---|
-| `hardware/probe_sensor_A/` | KiCad 10 project - board A (front): sensors, MCU, charger. |
-| `hardware/probe_power_B/` | KiCad 10 project - board B (back): battery pads, IR LEDs, test output. |
+| `hardware/probe_sensor_A/` | KiCad 10 project - board A (front): the whole probe. |
+| `hardware/probe_power_B/` | KiCad 10 project - board B (back, optional): rear IR LEDs, wired test output. |
 | `hardware/lib/` | Project symbols and footprints (MLX90394, MSPM0, BQ25155, TPS7A02, FemtoFET, ...). |
 | `hardware/docs/<board>/` | Generated outputs: schematic PDF, face drawings, renders, BOM, STEP, `fab/` Gerbers + drill + pick-and-place. |
-| `hardware/panel/` | Two probes (2x board A, 2x board B) in one 66 x 61 mm panel, with JLCPCB upload files. |
-| `hardware/tools/` | Scripts that generate the schematics, placement, routing, outputs and checks. |
+| `hardware/docs/mech/` | DXF per board: outline, mounting holes, magnetometer centres, keep-out. For anyone laying it out by hand. |
+| `hardware/panel/` | Two probes (2x board A, 2x board B) in one 66 x 60 mm panel, with JLCPCB upload files. |
+| `hardware/tools/` | Scripts that generate the schematics, placement, routing, outputs and checks. `gen_sch.py` is the netlist. |
 | `hardware/archive/` | Schematics of the nRF52840 variant drawn during the first review. |
 | `firmware/rev0.1-stm32/` | Rev 0.1 firmware, for reference only. |
 | `cad/` | STEP models of both boards and how they sit in the probe. |
-| `docs/` | Design notes, review comparison, logic checks, checklist, test plan, flashing, future work. |
+| `docs/` | Design notes, review comparison, limitations, logic checks, checklist, test plan, flashing, future work. |
 
 ## The two boards
 
-| | Board A | Board B |
+| | Board A | Board B (optional) |
 |---|---|---|
-| Position on probe | Front (-Y), sensors face the magnet | Back (+Y), battery-clip side |
-| Outline | 23.5 x 21.0 mm with lower tab | 23.5 x 17.8 mm |
+| Position on probe | Front (-Y), sensors face the magnet | Back (+Y) |
+| Outline | 23.5 x 20.3 mm with lower tab | 23.5 x 17.8 mm |
 | Stack | 6-layer, 0.8 mm | 6-layer, 0.8 mm |
 | Routing | 0 open nets, matches schematic | 0 open nets, matches schematic |
+| Hand soldering | two cell wires | four link wires |
 
 Rule-check leftovers and design-logic checks: [docs/logic-checks.md](docs/logic-checks.md) (generated).
 
 Schematics: [board A](hardware/docs/probe_sensor_A/probe_sensor_A_schematic.pdf),
 [board B](hardware/docs/probe_power_B/probe_power_B_schematic.pdf).
 
-![Board A schematic](docs/images/probe_sensor_A_schematic_rev03.png)
+![Board A schematic](docs/images/probe_sensor_A_schematic_rev04.png)
 
 Panel for fabrication (two probes):
 
-![Panel](docs/images/panel_top_rev03.png)
+![Panel](docs/images/panel_top_rev04.png)
 
 ## On the probe
 
-The Fusion model has not been updated for rev 0.3 yet. These views show the rev 0.2 boards; the outlines,
-thickness and mounting are unchanged.
+The boards have not been placed in the Fusion model for rev 0.4. These views show the rev 0.2 boards in
+`probe v218`; the outline of board A has changed since (shorter tab).
 
 | Front (board A) | Back (board B) |
 |---|---|
@@ -82,16 +94,17 @@ thickness and mounting are unchanged.
 
 ## Read next
 
-1. [docs/feedback-review.md](docs/feedback-review.md) - both review rounds and what each revision did with them.
-2. [docs/design-notes.md](docs/design-notes.md) - power tree, decisions, pin map, board link.
-3. [docs/logic-checks.md](docs/logic-checks.md) - generated checks of the design against its own rules.
-4. [docs/pre-order-checklist.md](docs/pre-order-checklist.md) - what must be verified before fabrication.
-5. [docs/how-it-works.md](docs/how-it-works.md) - how the probe triggers and what limits its accuracy.
-6. [docs/flashing.md](docs/flashing.md) - firmware status and programming over SWD.
-7. [docs/setup-and-use.md](docs/setup-and-use.md) - assembly, battery, wiring to the machine (written for rev 0.1).
-8. [docs/test-plan.md](docs/test-plan.md) - bring-up and measurement plan (written for rev 0.1).
-9. [docs/future-work.md](docs/future-work.md) - open items and next revisions.
-10. [docs/assembly-cost-estimate.md](docs/assembly-cost-estimate.md) - rev 0.1 quote; rev 0.3 not yet quoted.
+1. [docs/limitations.md](docs/limitations.md) - what a generated design like this can and cannot be trusted for.
+2. [docs/feedback-review.md](docs/feedback-review.md) - all review rounds and what each revision did with them.
+3. [docs/design-notes.md](docs/design-notes.md) - power tree, decisions, pin map, board link.
+4. [docs/logic-checks.md](docs/logic-checks.md) - generated checks of the design against its own rules.
+5. [docs/pre-order-checklist.md](docs/pre-order-checklist.md) - what must be verified before fabrication.
+6. [docs/how-it-works.md](docs/how-it-works.md) - how the probe triggers and what limits its accuracy.
+7. [docs/flashing.md](docs/flashing.md) - firmware status and programming over SWD.
+8. [docs/setup-and-use.md](docs/setup-and-use.md) - assembly, battery, wiring to the machine (written for rev 0.1).
+9. [docs/test-plan.md](docs/test-plan.md) - bring-up and measurement plan (written for rev 0.1).
+10. [docs/future-work.md](docs/future-work.md) - open items and next revisions.
+11. [docs/assembly-cost-estimate.md](docs/assembly-cost-estimate.md) - rev 0.1 quote; rev 0.4 not yet quoted.
 
 ## Credits and license
 

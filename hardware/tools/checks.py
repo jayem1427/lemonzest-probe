@@ -150,6 +150,93 @@ for sym, fp, ref, val, pn in parts("A"):
 for net, need in NEED.items():
     say("PASS" if have[net] >= need else "FAIL", "datasheet minimum capacitance on %s" % net, "%.2f uF fitted, %.2f uF required" % (have[net], need))
 
+# 13 --- board A is the whole probe: nothing on A may depend on the optional board B
+DRIVER = {"PMID": "U5", "IR_K": "Q3", "TRIG_OUT": "U1", "GND": "U5"}
+for net in sorted(LINK):
+    refs = {r for r, _ in NA.get(net, [])}
+    say("PASS" if DRIVER.get(net) in refs else "FAIL", "link net is driven from board A, so A works with B absent",
+        "%s driven by %s on A" % (net, DRIVER.get(net)))
+ics_b = sorted(ref for sym, fp, ref, val, pn in parts("B") if ref[0] == "U" or val == "CELL")
+say("FAIL" if ics_b else "PASS", "board B holds no IC, regulator or cell connection", ", ".join(ics_b) or "LEDs, passives, one FET, connectors only")
+cell_on = [b for b in BOARDS for sym, fp, ref, val, pn in parts(b) if val == "CELL"]
+say("PASS" if cell_on == ["A"] else "FAIL", "the cell connects to board A only", "cell pads on: %s" % cell_on)
+
+# 14 --- option pairs: exactly one of each pair is fitted
+vals = {ref: val for sym, fp, ref, val, pn in parts("A")}
+for a, b2, what in (("U6", "R21", "MCU supply: TPS7A02 or the BQ25155 1.8 V rail"), ("R23", "U7", "cell negative: bypass link or protector")):
+    n = fitted(vals[a]) + fitted(vals[b2])
+    say("PASS" if n == 1 else "FAIL", "exactly one of an either/or pair is fitted",
+        "%s - %s %s, %s %s" % (what, a, "fitted" if fitted(vals[a]) else "not fitted", b2, "fitted" if fitted(vals[b2]) else "not fitted"))
+say("INFO", "if the protector U7 is fitted", "sleep current rises by about 1500 nA (k1's figure for the XB6042), which breaks the 700 nA target")
+
+# 15 --- part ratings against what the net can see; schematic fields must describe the part that is fitted
+RATING = {"CSD17381F4": 30.0}                      # drain-source volts, TI product page
+SEEN = {"PROBE_OD": (24.0, "machine probe input, 24 V"), "IR_K": (4.6, "PMID")}
+for b in BOARDS:
+    for sym, fp, ref, val, pn in parts(b):
+        if val in RATING and pn.get("3") in SEEN:
+            v, why = SEEN[pn["3"]]
+            say("PASS" if RATING[val] >= v * 1.2 else "FAIL", "FET drain rating covers its net with 20 % margin",
+                "board %s %s %s: rated %g V, net %s sees %g V (%s)" % (b, ref, val, RATING[val], pn["3"], v, why))
+stale = []
+for n in ("probe_sensor_A", "probe_power_B"):
+    f = os.path.join(ROOT, n, n + ".kicad_sch")
+    if os.path.exists(f) and SRC.startswith(HERE):
+        s = open(f, encoding="utf-8").read()
+        if "csd13380f3.pdf" in s or "12V Vds" in s:
+            stale.append(n)
+say("FAIL" if stale else "PASS", "no schematic field carries another part's datasheet or description", ", ".join(stale) or "CSD17381F4 symbols name the CSD17381F4")
+
+# 16 --- IR pulse current against the cell and the hold-up capacitors
+CELL_MAH, VF_IR, R_IR = 36.0, 1.35, 33.0
+n_ir = sum(1 for b in BOARDS for sym, fp, ref, val, pn in parts(b) if val.startswith("IR940"))
+i_led = (4.0 - VF_IR) / R_IR
+i_tot = n_ir * i_led
+c_hold = sum(22.0 for b in BOARDS for sym, fp, ref, val, pn in parts(b) if val == "22u" and "PMID" in pn.values())
+for label, t_us in (("one IrDA pulse at 115200 baud (1.6 us)", 1.6), ("a 100 us burst", 100.0)):
+    droop = i_tot * t_us / c_hold * 1000
+    say("PASS" if droop < 200 else "WARN", "PMID droop during an IR pulse stays under 200 mV even if the cell supplied nothing",
+        "%d LEDs x %.0f mA = %.0f mA for %s on %.0f uF nominal: %.0f mV" % (n_ir, i_led * 1000, i_tot * 1000, label, c_hold, droop))
+say("WARN" if i_tot * 1000 > 3 * CELL_MAH else "PASS", "continuous IR current within 3C of the cell",
+    "%.0f mA is %.0fC for a %.0f mAh cell: the LEDs must only ever be pulsed, never held on" % (i_tot * 1000, i_tot * 1000 / CELL_MAH, CELL_MAH))
+
+# 17 --- ceramic capacitors lose capacitance with DC bias: flag every cap used above half its rated voltage
+RATED_V = {"2u2": 6.3, "22u": 6.3, "10u": 6.3, "100n": 16.0, "470n": 10.0, "10n": 16.0}
+RAIL_V = {"VBUS": 5.5, "PMID": 4.6, "BAT": 4.35, "XB_VDD": 4.35}
+hot = collections.defaultdict(list)
+for b in BOARDS:
+    for sym, fp, ref, val, pn in parts(b):
+        v = val.replace(" DNP", "")
+        if sym == "Device:C" and v in RATED_V:
+            rail = max(RAIL_V.get(n, 1.8) for n in pn.values())
+            if rail > RATED_V[v] / 2:
+                hot["%s, %g V part on a %g V net" % (v, RATED_V[v], rail)].append(b + "." + ref)
+for k_, refs in sorted(hot.items()):
+    say("WARN", "capacitor used above half its rated voltage (real capacitance is well below the printed value)", "%s: %s" % (k_, ", ".join(refs)))
+
+# 18 --- BOM size: distinct resistor and capacitor values (k1: unify values to remove lines)
+for kind, nm in (("Device:R", "resistor"), ("Device:C", "capacitor")):
+    vs = collections.Counter(val.replace(" DNP", "") for b in BOARDS for sym, fp, ref, val, pn in parts(b) if sym == kind)
+    say("INFO", "distinct %s values" % nm, "%d: %s" % (len(vs), ", ".join("%s x%d" % kv for kv in sorted(vs.items()))))
+
+# 19 --- outline, holes and sensor positions against the mechanical model the boards must fit
+mech = os.path.join(HERE, "mech_v201.json")
+if os.path.exists(mech) and SRC.startswith(HERE):
+    m = json.load(open(mech))
+    lay = open(os.path.join(HERE, "layout.py"), encoding="utf-8").read()
+    ln = {}
+    exec(lay[lay.index("OUT_A = "):lay.index("BGA_VIAS")], ln)
+    for bname, out_key, place_key, sx in (("A", "OUT_A", "PLACE_A", 1), ("B", "OUT_B", "PLACE_B", -1)):
+        ends = {(pt[0], pt[1]) for e in ln[out_key] for pt in (e[-2], e[-1])}
+        miss = [v for v in m[bname]["vertices"] if not any(abs(sx * v[0] - a) < 0.02 and abs(v[1] - c) < 0.02 for a, c in ends)]
+        holes = [ln[place_key][h][:2] for h in ln[place_key] if h.startswith("H")]
+        hmiss = [h for h in m[bname]["holes"] if not any(abs(sx * h[0] - a) < 0.06 and abs(h[1] - c) < 0.06 for a, c in holes)]
+        say("FAIL" if miss or hmiss else "PASS", "board %s outline and holes match the mechanical model" % bname,
+            "%d outline points and %d holes compared with %s%s" % (len(m[bname]["vertices"]), len(m[bname]["holes"]), m["source"].split(" (")[0],
+                                                                   "; not matched: %s %s" % (miss, hmiss) if miss or hmiss else ""))
+    off = [max(abs(ln["PLACE_A"][u][0] - s[0]), abs(ln["PLACE_A"][u][1] - s[1])) for u, s in zip(("U2", "U3"), m["A"]["sensors"])]
+    say("PASS" if max(off) <= 0.1 else "FAIL", "magnetometers sit on the model's sensor positions within 0.1 mm", "offsets %.2f and %.2f mm" % tuple(off))
+
 # 10 --- rule-check results quoted in the docs come from the files, not from memory
 for b, name in (("A", "probe_sensor_A"), ("B", "probe_power_B")):
     p = os.path.join(ROOT, name, "drc.json")
@@ -165,6 +252,9 @@ if os.path.exists(ko) and SRC.startswith(HERE):
     k = json.load(open(ko))
     say("FAIL" if k["parts_inside"] else "PASS", "board A outer face: no part within %g mm of the centre line below the MCU" % k["strip_mm"],
         ", ".join(k["parts_inside"]) or "strip is clear")
+    for ref, s in sorted(k.get("side_leds", {}).items()):
+        say("PASS" if s["faces_out"] else "FAIL", "side-firing IR LED points out of the board edge",
+            "%s: lens outward, pads %.2f mm inside the edge" % (ref, s["pads_to_edge_mm"]))
 
 # 11 --- assembly BOM: the description of each line must be the same kind of part as its footprint
 bom = os.path.join(ROOT, "panel", "jlcpcb", "probe_panel_bom.csv")
@@ -181,7 +271,7 @@ if os.path.exists(bom) and SRC.startswith(HERE):
 print("\n".join("%-4s %s -- %s" % o for o in out))
 print("FAIL %d  WARN %d" % (fails, warns))
 if SRC.startswith(HERE):
-    md = ["# Logic checks - rev 0.3", "", "Generated by `hardware/tools/checks.py` from the netlist. These are the checks a schematic or board rule check",
+    md = ["# Logic checks - rev 0.4", "", "Generated by `hardware/tools/checks.py` from the netlist. These are the checks a schematic or board rule check",
           "cannot do: whether the design agrees with its own stated rules.", "", "| Result | Rule | Detail |", "|---|---|---|"]
     md += ["| %s | %s | %s |" % o for o in out]
     md += ["", "FAIL %d, WARN %d." % (fails, warns), ""]

@@ -1,6 +1,6 @@
 # Test plan
 
-> **Rev 0.3 note.** Written for rev 0.1. For rev 0.3: the MCU rail is 1.8 V from the TPS7A02; the sensor rail MAG_PWR is the BQ25155 LDO output (on by default, 1.8 V); battery voltage is read from the BQ25155, not a divider; add checks for charge current (10 mA default), sleep current against the 577 nA budget, and status LEDs fully dark when off.
+> **Rev 0.4 note.** Written for rev 0.1. For rev 0.4: board A is tested alone first (the cell and charger are on it); the MCU rail is 1.8 V from the TPS7A02; the sensor rail MAG_PWR is the BQ25155 LDO output (on by default, 1.8 V); battery voltage is read from the BQ25155, not a divider; add checks for charge current (10 mA default), sleep current against the 577 nA budget, and status LEDs fully dark when off.
 
 Targets marked *provisional* are starting points to be revised after the first measurements.
 Record every result in `docs/test-log.md` (date, board serial, firmware commit, numbers).
