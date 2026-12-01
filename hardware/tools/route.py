@@ -54,10 +54,13 @@ for attempt in range(4):
     if os.path.exists(ses):
         os.remove(ses)
     log = open(os.path.join(d, "fr.log"), "w")
+    fr = subprocess.Popen(["java", "-jar", os.path.expanduser("~/.kicad-mcp/freerouting-1.9.0.jar"), "-de", dsn, "-do", ses, "-mp", passes, "-mt", "1",
+                           "-dct", "0", "-oit", "1"], stdout=log, stderr=subprocess.STDOUT)
     try:
-        subprocess.run(["java", "-jar", os.path.expanduser("~/.kicad-mcp/freerouting-1.9.0.jar"), "-de", dsn, "-do", ses, "-mp", passes, "-mt", "1",
-                        "-dct", "0", "-oit", "1"], stdout=log, stderr=subprocess.STDOUT, timeout=TRY_S)
+        fr.wait(timeout=TRY_S)
     except subprocess.TimeoutExpired:
+        # A failed router stays open behind an error window: end it and its children so no window is left on screen.
+        subprocess.run(["taskkill", "/PID", str(fr.pid), "/T", "/F"], capture_output=True)
         print("router attempt %d hung past %d s, retrying" % (attempt + 1, TRY_S))
     log.close()
     if os.path.exists(ses):

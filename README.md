@@ -1,8 +1,19 @@
-# LemonZest touch probe - electronics
+# LemonZest touch probe
 
-Test-bed electronics for the LemonZest wireless touch probe being designed in the miniMonster automation
-Discord (`#lemonzest-probing-and-tool-setting`). The probe mechanics are shopkeeper's design (`probe mule v201`);
-this repo holds the circuit boards that bolt onto it, their documentation, and the plan for proving them out.
+The LemonZest wireless touch probe is being designed in the miniMonster automation Discord
+(`#lemonzest-probing-and-tool-setting`). This repo is for the whole system. Today it holds the electronics:
+the circuit boards, their firmware, the documentation and the plan for proving them out. The probe mechanics
+are shopkeeper's design (`probe mule v201`); the CAD for them is not in this repo.
+
+![The probe: front, USB side, back](docs/images/probe_overview_rev041.png)
+
+The probe as modelled today, in its tool holder: the sensor board (board A, rev 0.4.1) on the front, the USB
+port on its right edge, and the printed battery shell on the back. These are screenshots of the Fusion model,
+not photographs; nothing has been built. The visible model shows no cover over the board.
+
+| Body, front | Body, from below |
+|---|---|
+| ![Body front](docs/images/probe_body_front_rev041.png) | ![Body from below](docs/images/probe_body_low_rev041.png) |
 
 **Status: rev 0.4.1, untested design.** No board has been made or powered. Firmware 0.4.0 exists and passes a
 simulated run, but has never run on hardware. Rev 0.4.1 moves one resistor (R24) and one via on board A out
