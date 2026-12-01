@@ -62,12 +62,13 @@ cannot do: whether the design agrees with its own stated rules.
 | PASS | board A outline and holes match the mechanical model | 16 outline points and 3 holes compared with probe mule v201.f3d |
 | PASS | board B outline and holes match the mechanical model | 8 outline points and 5 holes compared with probe mule v201.f3d |
 | PASS | magnetometers sit on the model's sensor positions within 0.1 mm | offsets 0.05 and 0.05 mm |
-| PASS | board A routed and matches the schematic | unconnected 0, parity 0; other rule-check items: {'courtyards_overlap': 21, 'pth_inside_courtyard': 1, 'npth_inside_courtyard': 2, 'starved_thermal': 1} |
+| PASS | board A routed and matches the schematic | unconnected 0, parity 0; other rule-check items: {'courtyards_overlap': 19, 'pth_inside_courtyard': 1, 'npth_inside_courtyard': 2, 'starved_thermal': 1} |
 | PASS | board B routed and matches the schematic | unconnected 0, parity 0; other rule-check items: {'courtyards_overlap': 2} |
 | PASS | board A outer face: no part within 2 mm of the centre line below the MCU | strip is clear |
 | PASS | side-firing IR LED points out of the board edge | D5: lens outward, pads 1.84 mm inside the edge |
 | PASS | side-firing IR LED points out of the board edge | D6: lens outward, pads 1.84 mm inside the edge |
-| FAIL | no pad within 0.2 mm of a 3.5 mm screw head or standoff | board A R24 pad 1: only 0.05 mm clear; board A R24 pad 2: 0.33 mm under the head |
+| PASS | no pad within 0.2 mm of a 3.5 mm screw head or standoff | all pads clear on both boards |
+| PASS | only GND copper under a screw head or standoff on an outer layer (vias included) | no signal track or via under any head on either board |
 | PASS | assembly BOM descriptions match their footprints | all lines consistent |
 
-FAIL 1, WARN 13.
+FAIL 0, WARN 13.

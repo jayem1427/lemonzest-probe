@@ -1,4 +1,4 @@
-# Design notes - rev 0.4
+# Design notes - rev 0.4.1
 
 Board A drops onto the front standoffs of `probe mule v201` and is the whole probe. Board B is an optional
 back board. Both are **6-layer, 0.8 mm** (signals / ground / signals / signals / ground / signals).
@@ -81,9 +81,13 @@ designed here; see [limitations.md](limitations.md).
 - Standoffs hold the inner face 5 mm off the body. The cell in the model sits 2.4 mm behind the inner face on
   the USB side; the tallest inner-face part there is 1 mm.
 - Board B is hidden in the model, which shows a printed battery shell in its place. Placed in the model, board B
-  overlaps that shell across its whole area, so the two cannot be fitted together as drawn.
-- Board A placed in the model clears every visible part except one: R24's upper pad is 0.33 mm under the head of
-  the lower-left screw (heads and standoffs are 3.5 mm across). `checks.py` now tests every pad against them.
+  overlaps that shell across its whole area, so the two cannot be fitted together as drawn
+  ([board-b-decision.md](board-b-decision.md)).
+- Board A placed in the model touches nothing but its standoffs. Screw heads and standoffs are 3.5 mm across;
+  `checks.py` tests every pad, and every outer-layer signal track and via, against them. Rev 0.4 failed that
+  test (R24 and one via under the lower-left head); rev 0.4.1 moved them.
+- After any change to board A, export it and place it in the Fusion model again. The outline, hole and sensor
+  checks passed on rev 0.4 while R24 sat under a screw.
 
 ## MCU pin map (VQFN-32)
 

@@ -1,4 +1,4 @@
-# Pre-order checklist - rev 0.4
+# Pre-order checklist - rev 0.4.1
 
 Nothing here has been built. Work through this list before sending files to a fab, and read
 [limitations.md](limitations.md) first. Run `hardware/tools/checks.py` after any change; its current output is
@@ -7,8 +7,9 @@ Nothing here has been built. Work through this list before sending files to a fa
 ## Questions for the people who know
 
 1. **Shopkeeper: board B and the printed battery shell collide.** Placed in `probe mule v201`, board B occupies
-   the same space as the shell (they overlap across the whole board). Is board B still wanted? If so the shell
-   has to change; if not, board B and the four link holes can be dropped.
+   the same space as the shell (they overlap across the whole board). Board B is kept as an option for now
+   ([board-b-decision.md](board-b-decision.md)). Is a rear board still part of the mechanical design? If so the
+   shell has to change.
 2. **Shopkeeper: where do the cell wires come through?** J4 is on the left of board A (outer-face view), beside
    the zero button. The cell in the model sits on the USB side.
 3. **Shopkeeper: IR LEDs.** Two face forward and two fire out of the left and right edges from the inner face.
@@ -19,11 +20,16 @@ Nothing here has been built. Work through this list before sending files to a fa
 5. **k1: capacitors under bias.** The 22 uF (PMID) and 2.2 uF parts are 6.3 V types on 4 to 5 V nets. Are the
    real values enough for the BQ25155, or should they be 10 V or 16 V parts in a larger case?
 
-## Must fix
+## Fixed in rev 0.4.1
 
-- **R24 on board A is under a screw head.** Its upper pad is 0.33 mm inside the 3.5 mm head of the lower-left
-  mounting screw (found by placing the board in the Fusion model; now a FAIL in the logic checks). Move R24
-  and re-route before any build.
+- **R24 on board A was under a screw head** (upper pad 0.33 mm inside the 3.5 mm head of the lower-left screw),
+  and so was the via of the same net. R24 now sits beside the zero button and the via is clear. Two rules in the
+  logic checks cover every mounting hole on both boards: no pad within 0.2 mm of a head or standoff, and no
+  signal track or via under one on an outer layer. Both fail on the rev 0.4 board and pass on rev 0.4.1. Board A
+  was then placed in the Fusion model again and touches nothing but its standoffs.
+- Only R24's two connections were re-laid; R8 moved 0.1 mm to make room. The rest of the routing is rev 0.4
+  (`hardware/tools/move_r24.py`, then `r24_finish.py`). A full re-route from `layout.py` with R24 in its new place
+  left one net open in two attempts, so the placement script alone does not reproduce this board.
 
 ## Must check
 
@@ -63,7 +69,7 @@ Nothing here has been built. Work through this list before sending files to a fa
     IR pulse current passes through it. Firmware should not take a reading during an IR pulse.
 21. **Track width.** Power nets are routed at the same 0.127 mm as signals.
 22. **R21 and U6 are alternatives**, as are R23 and U7. The logic checks fail if both of a pair are fitted.
-23. **Gold wordmark** is still a mock-up; the "SENSOR REV 0.4" text in the mock-up sits partly under a part, and
+23. **Gold wordmark** is still a mock-up; when the board is fitted the body's bottom ring hides the lower half of it, and
     the B+ / B- legend on board A touches the MCU outline.
 24. **Tiny parts.** FemtoFETs with 0.15 mm pads and a 0.4 mm pitch chip-scale charger: X-ray inspection applies.
 25. **Rule-check leftovers:** courtyard overlaps between close parts, a Tag-Connect hole inside a mounting-hole

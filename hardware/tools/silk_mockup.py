@@ -9,7 +9,7 @@ CLI = r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 OUT = os.path.join(ROOT, "mockup")
 FONT = os.path.join(OUT, "assets", "OpenCherry-Regular.otf")
 PX = 0.025            # mm per artwork pixel
-REV = "REV 0.4"
+REV = "REV 0.4.1"
 
 
 def text_bitmap(s, cap_mm, tracking=-0.06):
@@ -59,8 +59,8 @@ SILK = ("F.SilkS",)
 ART = {
     "probe_sensor_A": [  # (kind, text, cap height mm, u, v, rot90, layers)
         ("text", "lemonzest", 1.8, 0.0, 28.05, False, GOLD),
-        ("text", "SENSOR", 0.8, 1.0, 34.6, False, SILK),
-        ("text", REV, 0.8, 1.0, 33.3, False, SILK),
+        ("text", "SENSOR", 0.7, 0.25, 34.6, False, SILK),
+        ("text", REV, 0.7, 0.25, 33.4, False, SILK),
     ],
     "probe_power_B": [
         ("text", "WIRELESS", 0.8, -4.6, 31.6, False, SILK),

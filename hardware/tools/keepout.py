@@ -25,7 +25,7 @@ for ref, want in (("D5", -1), ("D6", 1)):   # right-angle IR LEDs: pad 3 sits be
 # Screw heads (outer face) and standoffs (inner face) cover a disc round each mounting hole: no pad may sit under it.
 import math
 mech = json.load(open(os.path.join(os.path.dirname(__file__), "mech_v201.json")))
-HEAD, MARGIN, screws = mech["screw_head_radius"], 0.2, []
+HEAD, MARGIN, screws, copper = mech["screw_head_radius"], 0.2, [], []
 for name, proj, sx in (("A", "probe_sensor_A", 1), ("B", "probe_power_B", -1)):
     brd = b if name == "A" else pcbnew.LoadBoard(os.path.join(ROOT, proj, proj + ".kicad_pcb"))
     for fp in brd.GetFootprints():
@@ -40,5 +40,23 @@ for name, proj, sx in (("A", "probe_sensor_A", 1), ("B", "probe_power_B", -1)):
                 gap = math.hypot(max(x0 - hx, 0, hx - x1), max(z0 - hz, 0, hz - z1)) - HEAD
                 if gap < MARGIN:
                     screws.append({"board": name, "ref": fp.GetReference(), "pad": p.GetNumber(), "gap_mm": round(gap, 2)})
-json.dump({"strip_mm": 2.0, "below_v": round(vmax, 2), "parts_inside": sorted(bad), "side_leds": side, "screw_head_mm": HEAD, "screw_margin_mm": MARGIN, "under_screws": screws}, open(os.path.join(ROOT, "probe_sensor_A", "keepout.json"), "w"))
-print("clear strip: parts inside =", sorted(bad), "side LEDs", side, "under screws", screws)
+    # A head can cut through solder mask: only GND copper may lie under one on an outer layer (vias count on both).
+    for t in brd.GetTracks():
+        via = t.GetClass() == "PCB_VIA"
+        if t.GetNetname() == "GND" or not (via or t.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu)):
+            continue
+        for hx, hz in mech[name]["holes"]:
+            hx *= sx
+            if via:
+                q, w = t.GetPosition(), t.GetWidth(pcbnew.F_Cu)
+                d = math.hypot(pcbnew.ToMM(q.x) - 100 - hx, 137 - pcbnew.ToMM(q.y) - hz)
+            else:
+                ax, az = pcbnew.ToMM(t.GetStart().x) - 100, 137 - pcbnew.ToMM(t.GetStart().y)
+                ex, ez = pcbnew.ToMM(t.GetEnd().x) - 100 - ax, 137 - pcbnew.ToMM(t.GetEnd().y) - az
+                f = max(0.0, min(1.0, ((hx - ax) * ex + (hz - az) * ez) / (ex * ex + ez * ez))) if ex or ez else 0.0
+                d, w = math.hypot(ax + f * ex - hx, az + f * ez - hz), t.GetWidth()
+            gap = d - pcbnew.ToMM(w) / 2 - HEAD
+            if gap < 0:
+                copper.append({"board": name, "net": t.GetNetname(), "what": "via" if via else t.GetLayerName(), "gap_mm": round(gap, 2)})
+json.dump({"strip_mm": 2.0, "below_v": round(vmax, 2), "parts_inside": sorted(bad), "side_leds": side, "screw_head_mm": HEAD, "screw_margin_mm": MARGIN, "under_screws": screws, "copper_under_screws": copper}, open(os.path.join(ROOT, "probe_sensor_A", "keepout.json"), "w"))
+print("clear strip: parts inside =", sorted(bad), "side LEDs", side, "under screws", screws, "signal copper under screws", copper)

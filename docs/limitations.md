@@ -26,7 +26,7 @@ and says what was done so that a person can take over any part of the work.
   over: where a wire can actually run, what a cover will hit, how a connector is reached with fingers.
   Folded or shaped flex circuits depend on exactly that, which is why none is attempted.
   An example from rev 0.4: the fit check compared outline, holes and sensor positions, and passed. Only when the
-  board was placed in the model did it show that R24 sits under a screw head. That rule is now in the checks.
+  board was placed in the model did it show that R24 sits under a screw head. That rule is now in the checks, and rev 0.4.1 moved the part.
 - **It reads datasheets selectively.** It looks up the figures it knows to look for. It missed that a ball it
   planned to use did not exist on the BQ25155 until it re-read the pin table, and it shipped a transistor symbol
   carrying another part's description for two revisions.

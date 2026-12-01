@@ -259,6 +259,10 @@ if os.path.exists(ko) and SRC.startswith(HERE):
         say("FAIL" if k["under_screws"] else "PASS", "no pad within %.1f mm of a %.1f mm screw head or standoff" % (k["screw_margin_mm"], 2 * k["screw_head_mm"]),
             "; ".join("board %s %s pad %s: %s" % (x["board"], x["ref"], x["pad"], ("%.2f mm under the head" % -x["gap_mm"]) if x["gap_mm"] < 0
                       else ("only %.2f mm clear" % x["gap_mm"])) for x in k["under_screws"]) or "all pads clear on both boards")
+    if "copper_under_screws" in k:
+        say("FAIL" if k["copper_under_screws"] else "PASS", "only GND copper under a screw head or standoff on an outer layer (vias included)",
+            "; ".join(sorted({"board %s %s %s: %.2f mm under" % (x["board"], x["net"], x["what"], -x["gap_mm"]) for x in k["copper_under_screws"]}))
+            or "no signal track or via under any head on either board")
 
 # 11 --- assembly BOM: the description of each line must be the same kind of part as its footprint
 bom = os.path.join(ROOT, "panel", "jlcpcb", "probe_panel_bom.csv")

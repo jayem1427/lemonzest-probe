@@ -4,10 +4,10 @@ Test-bed electronics for the LemonZest wireless touch probe being designed in th
 Discord (`#lemonzest-probing-and-tool-setting`). The probe mechanics are shopkeeper's design (`probe mule v201`);
 this repo holds the circuit boards that bolt onto it, their documentation, and the plan for proving them out.
 
-**Status: rev 0.4, untested design.** No board has been made or powered. Firmware 0.4.0 exists and passes a
-simulated run, but has never run on hardware. Placing the boards in the Fusion model found one layout defect
-(board A, R24 partly under a screw head) and showed that board B does not fit beside the printed battery shell;
-both are in the checklist. Read [docs/limitations.md](docs/limitations.md) and
+**Status: rev 0.4.1, untested design.** No board has been made or powered. Firmware 0.4.0 exists and passes a
+simulated run, but has never run on hardware. Rev 0.4.1 moves one resistor (R24) and one via on board A out
+from under a screw head; nothing else changed. Board B does not fit beside the printed battery shell and stays
+optional: [docs/board-b-decision.md](docs/board-b-decision.md) has both sides of that. Read [docs/limitations.md](docs/limitations.md) and
 [docs/pre-order-checklist.md](docs/pre-order-checklist.md) before ordering boards.
 
 Rev 0.4 follows the discussion of 2026-11-30 (k1, shopkeeper, Dan Mills). The short version:
@@ -21,11 +21,11 @@ got wrong. Earlier revisions are kept at the git tags `rev0.1`, `rev0.2` and `re
 
 | Board A, outer face | Board A, inner face |
 |---|---|
-| ![A outer](docs/images/probe_sensor_A_outer_rev04.png) | ![A inner](docs/images/probe_sensor_A_inner_rev04.png) |
+| ![A outer](docs/images/probe_sensor_A_outer_rev041.png) | ![A inner](docs/images/probe_sensor_A_inner_rev041.png) |
 
 | Board B, outer face | Board B, inner face |
 |---|---|
-| ![B outer](docs/images/probe_power_B_outer_rev04.png) | ![B inner](docs/images/probe_power_B_inner_rev04.png) |
+| ![B outer](docs/images/probe_power_B_outer_rev041.png) | ![B inner](docs/images/probe_power_B_inner_rev041.png) |
 
 These are renderings with the intended finish (black mask, gold "lemonzest" wordmark); the wordmark is not in the
 fabrication files. Unfitted option parts are drawn as if fitted, the two side-firing LEDs have no 3D model (bare
@@ -84,22 +84,28 @@ Schematics: [board A](hardware/docs/probe_sensor_A/probe_sensor_A_schematic.pdf)
 
 Panel for fabrication (two probes):
 
-![Panel](docs/images/panel_top_rev04.png)
+![Panel](docs/images/panel_top_rev041.png)
 
 ## On the probe
 
-The rev 0.4 boards placed in `probe mule v201` and checked for collisions against its visible parts:
+The rev 0.4.1 boards placed in `probe mule v201` and checked for collisions against its visible parts:
 
-- **Board A** sits on its three standoffs and clears the body, the cell and the mechanism, with one exception:
-  **R24 is 0.33 mm under the lower-left screw head** (the heads are 3.5 mm across). It has to move before a build.
-- **Board B occupies the same space as the printed battery shell** in the model. The two cannot be fitted
-  together as drawn; the back view below has the shell hidden.
+- **Board A** sits on its three standoffs and clears the body, the cell, the mechanism and all three screw
+  heads. In rev 0.4 resistor R24 was 0.33 mm under the lower-left screw head; rev 0.4.1 moves it up beside the
+  zero button. The only contact left is the board resting on its standoffs.
+- **Board B occupies the same space as the printed battery shell.** It is one or the other as drawn, so board B
+  is hidden in the model. See [docs/board-b-decision.md](docs/board-b-decision.md).
+- The gold wordmark on the lower tab is half hidden behind the body's bottom ring when the board is fitted.
 
-| Front (board A) | Back (board B, battery shell hidden) |
+| Front (board A) | R24 clear of the screw head |
 |---|---|
-| ![Assembly, front](docs/images/fusion_assembly_rev04.png) | ![Assembly, back](docs/images/fusion_assembly_back_rev04.png) |
+| ![Assembly, front](docs/images/fusion_assembly_rev041.png) | ![R24](docs/images/fusion_r24_clear_rev041.png) |
 
-Plain board models, no copper detail. The header pins drawn in the link holes are not fitted.
+| Back, with the battery shell | Back, board B option (shell hidden) |
+|---|---|
+| ![Back](docs/images/fusion_assembly_back_rev041.png) | ![Board B](docs/images/fusion_board_B_option_rev041.png) |
+
+The header pins drawn in the link holes are not fitted.
 
 ## Read next
 
@@ -113,6 +119,7 @@ Plain board models, no copper detail. The header pins drawn in the link holes ar
 8. [docs/setup-and-use.md](docs/setup-and-use.md) - assembly, battery, wiring to the machine (written for rev 0.1).
 9. [docs/test-plan.md](docs/test-plan.md) - bring-up and measurement plan (written for rev 0.1).
 10. [docs/future-work.md](docs/future-work.md) - open items and next revisions.
+    [docs/board-b-decision.md](docs/board-b-decision.md) - the case for keeping board B and the case for dropping it.
 11. [docs/assembly-cost-estimate.md](docs/assembly-cost-estimate.md) - rev 0.1 quote; rev 0.4 not yet quoted.
 
 ## Credits and license
