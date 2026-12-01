@@ -255,6 +255,10 @@ if os.path.exists(ko) and SRC.startswith(HERE):
     for ref, s in sorted(k.get("side_leds", {}).items()):
         say("PASS" if s["faces_out"] else "FAIL", "side-firing IR LED points out of the board edge",
             "%s: lens outward, pads %.2f mm inside the edge" % (ref, s["pads_to_edge_mm"]))
+    if "under_screws" in k:
+        say("FAIL" if k["under_screws"] else "PASS", "no pad within %.1f mm of a %.1f mm screw head or standoff" % (k["screw_margin_mm"], 2 * k["screw_head_mm"]),
+            "; ".join("board %s %s pad %s: %s" % (x["board"], x["ref"], x["pad"], ("%.2f mm under the head" % -x["gap_mm"]) if x["gap_mm"] < 0
+                      else ("only %.2f mm clear" % x["gap_mm"])) for x in k["under_screws"]) or "all pads clear on both boards")
 
 # 11 --- assembly BOM: the description of each line must be the same kind of part as its footprint
 bom = os.path.join(ROOT, "panel", "jlcpcb", "probe_panel_bom.csv")

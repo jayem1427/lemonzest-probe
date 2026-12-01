@@ -67,6 +67,7 @@ cannot do: whether the design agrees with its own stated rules.
 | PASS | board A outer face: no part within 2 mm of the centre line below the MCU | strip is clear |
 | PASS | side-firing IR LED points out of the board edge | D5: lens outward, pads 1.84 mm inside the edge |
 | PASS | side-firing IR LED points out of the board edge | D6: lens outward, pads 1.84 mm inside the edge |
+| FAIL | no pad within 0.2 mm of a 3.5 mm screw head or standoff | board A R24 pad 1: only 0.05 mm clear; board A R24 pad 2: 0.33 mm under the head |
 | PASS | assembly BOM descriptions match their footprints | all lines consistent |
 
-FAIL 0, WARN 13.
+FAIL 1, WARN 13.

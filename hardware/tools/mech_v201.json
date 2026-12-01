@@ -153,5 +153,7 @@
    ]
   ],
   "note": "hidden in v201 (a printed battery shell takes its place); outline unchanged from probe v218"
- }
+ },
+ "screw_head_radius": 1.75,
+ "screw_note": "screw heads (outer face) and standoffs (inner face) are 3.5 mm across in the model: Body221-223, Body202-204"
 }

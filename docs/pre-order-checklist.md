@@ -6,8 +6,9 @@ Nothing here has been built. Work through this list before sending files to a fa
 
 ## Questions for the people who know
 
-1. **Shopkeeper: do board B and the printed battery shell fit together?** `probe mule v201` hides the back board
-   and shows a shell in its place.
+1. **Shopkeeper: board B and the printed battery shell collide.** Placed in `probe mule v201`, board B occupies
+   the same space as the shell (they overlap across the whole board). Is board B still wanted? If so the shell
+   has to change; if not, board B and the four link holes can be dropped.
 2. **Shopkeeper: where do the cell wires come through?** J4 is on the left of board A (outer-face view), beside
    the zero button. The cell in the model sits on the USB side.
 3. **Shopkeeper: IR LEDs.** Two face forward and two fire out of the left and right edges from the inner face.
@@ -18,6 +19,12 @@ Nothing here has been built. Work through this list before sending files to a fa
 5. **k1: capacitors under bias.** The 22 uF (PMID) and 2.2 uF parts are 6.3 V types on 4 to 5 V nets. Are the
    real values enough for the BQ25155, or should they be 10 V or 16 V parts in a larger case?
 
+## Must fix
+
+- **R24 on board A is under a screw head.** Its upper pad is 0.33 mm inside the 3.5 mm head of the lower-left
+  mounting screw (found by placing the board in the Fusion model; now a FAIL in the logic checks). Move R24
+  and re-route before any build.
+
 ## Must check
 
 6. **BQ25155 footprint and via-in-pad.** The 20-ball, 0.4 mm pitch footprint was drawn from the ball map. Ball D3
@@ -27,8 +34,9 @@ Nothing here has been built. Work through this list before sending files to a fa
    older name of the same case, as far as could be told). Check it against the APA3010 datasheet, and check that
    the lens, not the back, faces the board edge.
 8. **Other script-drawn footprints:** MLX90394, TI FemtoFET F4. Print at 1:1 or check against parts.
-9. **MCU pin functions.** Taken from the MSPM0G3507 datasheet. Confirm for the G3519: I2C0 on PA0/PA1, I2C1 on
-   PA15/PA16, UART0 TX (with IrDA) on PA10, SPI0 on PA4/PA5/PA6, and whether PA9/PA11 can be a third I2C.
+9. **MCU pin functions.** Checked against TI's `mspm0g351x.h`: I2C0 on PA0/PA1, I2C1 on PA15/PA16, UART0 TX on
+   PA10 and SPI0 on PA4/PA5/PA6 are all available. PA9/PA11 (charger bus) are both clock-only pins, so that bus
+   is software I2C. The package pin numbers themselves are still from the G3507 datasheet.
 10. **Cell polarity.** J4 on board A: square pad = B-, round pad = B+, both marked in silkscreen.
 11. **Cell protection.** The protector U7 is not fitted; R23 bypasses it. With an unprotected cell the only
     protection is the BQ25155's under-voltage cut-off and current limit. To fit the protector: fit U7, R22, C18,
@@ -38,7 +46,9 @@ Nothing here has been built. Work through this list before sending files to a fa
 13. **Sensor range.** MLX90394 measures up to +/-50 mT. Check the magnet's field at both sensors.
 14. **Parts to order in** (not found in JLCPCB stock): MSPM0G3519SRHBR, MLX90394RLD-AAA-000-RE, BQ25155YFPR,
     TPS7A0218PDQNR. JLCPCB can order from TI. The side-firing LED showed about 2000 in stock.
-15. **No firmware exists for this revision.** See [flashing.md](flashing.md).
+15. **Firmware has never run on hardware.** Version 0.4.0 compiles and passes a simulated run
+    ([firmware/rev0.4-mspm0](../firmware/rev0.4-mspm0/README.md)). The zero button cannot wake the probe from
+    sleep (it is the bootloader pin); only motion does.
 
 ## Worth knowing
 

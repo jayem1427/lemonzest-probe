@@ -80,8 +80,10 @@ designed here; see [limitations.md](limitations.md).
   `checks.py` (`hardware/tools/mech_v201.json` holds the numbers). The lower tab is 0.75 mm shorter than in rev 0.3.
 - Standoffs hold the inner face 5 mm off the body. The cell in the model sits 2.4 mm behind the inner face on
   the USB side; the tallest inner-face part there is 1 mm.
-- Board B is hidden in the model, which shows a printed battery shell in its place. Whether board B and that
-  shell can be fitted together is a question for shopkeeper.
+- Board B is hidden in the model, which shows a printed battery shell in its place. Placed in the model, board B
+  overlaps that shell across its whole area, so the two cannot be fitted together as drawn.
+- Board A placed in the model clears every visible part except one: R24's upper pad is 0.33 mm under the head of
+  the lower-left screw (heads and standoffs are 3.5 mm across). `checks.py` now tests every pad against them.
 
 ## MCU pin map (VQFN-32)
 
@@ -101,8 +103,9 @@ designed here; see [limitations.md](limitations.md).
 | 15 | PA11 | BQ_SCL | | | |
 | 16 | PA12 | MAG1_INT | | | others unconnected |
 
-PA9 / PA11 were picked for routing. Whether a hardware I2C peripheral reaches them on the G3519 is not confirmed;
-the charger traffic is slow set-up and status, so software I2C is enough if not.
+PA9 / PA11 were picked for routing. TI's header shows both are clock-only pins for the hardware I2C, so the
+charger bus is software I2C; its traffic is slow set-up and status. PA18 (zero button) is also the ROM
+bootloader's invoke pin, so the firmware does not use the button to wake from SHUTDOWN.
 
 ## Rules used
 

@@ -16,8 +16,8 @@ Import each STEP into the probe assembly, then apply (STEP coordinates u, v, w i
 The inner face of each board lands on the standoff faces at Y = -7.4 mm and Y = +7.4 mm.
 The two magnetometers land on the placeholder chips at Z = 29.0 and 34.6 mm.
 
-Both boards are 0.8 mm thick. Board B was 0.6 mm in `probe v218`, so its outer face sits 0.2 mm further toward
-the battery clip.
+Both boards are 0.8 mm thick. In `probe mule v201` board A lands on its three standoffs. Board B lands where the
+printed battery shell is and overlaps it, so it is hidden in the placed copy.
 
 Notes on the models: the link and output holes appear as pin headers (they are bare wire holes). The magnetometer
 and small-FET bodies are scaled stand-ins. The battery leads are not modelled; they solder into J4 on board A
@@ -28,7 +28,8 @@ and small-FET bodies are scaled stand-ins. The battery leads are not modelled; t
 A STEP import shows a flat black board: the solder mask becomes an opaque slab and the tracks disappear under it.
 Two things fix that, and both are applied in `probe v218`:
 
-The copy of `probe v218` on file still holds the rev 0.2 boards; the picture below is rev 0.2.
+The copy of `probe v218` on file still holds the rev 0.2 boards with decals. The rev 0.4 boards are placed, as
+plain models without decals, in a copy of `probe mule v201`; the picture below is that copy.
 
 - **Decals.** `hardware/mockup/decal/*.png` are board-only KiCad renders cropped exactly to each board outline
   (`hardware/tools/decal_img.py`). Each is applied as a decal on the matching face of the bare-board body, sized
@@ -38,4 +39,4 @@ The copy of `probe v218` on file still holds the rev 0.2 boards; the picture bel
 - **Materials**, for when the decals are off: gold on the pads and wordmark, dark bronze on the tracks, mask
   hidden, black board core.
 
-![Board A on the probe](../docs/images/fusion_assembly_rev02.png)
+![Board A on the probe](../docs/images/fusion_assembly_rev04.png)

@@ -22,5 +22,23 @@ for ref, want in (("D5", -1), ("D6", 1)):   # right-angle IR LEDs: pad 3 sits be
     back = pp["3"].x - (pp["1"].x + pp["2"].x) / 2
     edge = 11.75 - abs((pp["1"].x + pp["2"].x) / 2e6 - 100)
     side[ref] = {"faces_out": bool((back > 0) != (want > 0)), "pads_to_edge_mm": round(edge, 2)}
-json.dump({"strip_mm": 2.0, "below_v": round(vmax, 2), "parts_inside": sorted(bad), "side_leds": side}, open(os.path.join(ROOT, "probe_sensor_A", "keepout.json"), "w"))
-print("clear strip: parts inside =", sorted(bad), "side LEDs", side)
+# Screw heads (outer face) and standoffs (inner face) cover a disc round each mounting hole: no pad may sit under it.
+import math
+mech = json.load(open(os.path.join(os.path.dirname(__file__), "mech_v201.json")))
+HEAD, MARGIN, screws = mech["screw_head_radius"], 0.2, []
+for name, proj, sx in (("A", "probe_sensor_A", 1), ("B", "probe_power_B", -1)):
+    brd = b if name == "A" else pcbnew.LoadBoard(os.path.join(ROOT, proj, proj + ".kicad_pcb"))
+    for fp in brd.GetFootprints():
+        if fp.GetReference().startswith("H"):
+            continue
+        for p in fp.Pads():
+            bb = p.GetBoundingBox()
+            x0, x1 = pcbnew.ToMM(bb.GetLeft()) - 100, pcbnew.ToMM(bb.GetRight()) - 100
+            z0, z1 = 137 - pcbnew.ToMM(bb.GetBottom()), 137 - pcbnew.ToMM(bb.GetTop())
+            for hx, hz in mech[name]["holes"]:
+                hx *= sx
+                gap = math.hypot(max(x0 - hx, 0, hx - x1), max(z0 - hz, 0, hz - z1)) - HEAD
+                if gap < MARGIN:
+                    screws.append({"board": name, "ref": fp.GetReference(), "pad": p.GetNumber(), "gap_mm": round(gap, 2)})
+json.dump({"strip_mm": 2.0, "below_v": round(vmax, 2), "parts_inside": sorted(bad), "side_leds": side, "screw_head_mm": HEAD, "screw_margin_mm": MARGIN, "under_screws": screws}, open(os.path.join(ROOT, "probe_sensor_A", "keepout.json"), "w"))
+print("clear strip: parts inside =", sorted(bad), "side LEDs", side, "under screws", screws)

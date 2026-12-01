@@ -5,9 +5,10 @@
 - Get answers to the five questions at the top of [pre-order-checklist.md](pre-order-checklist.md).
 - Have someone who lays out boards for a living review board A, or redo it from the netlist and the DXF
   (see [limitations.md](limitations.md)).
-- Write rev 0.4 firmware (see [flashing.md](flashing.md)).
+- Move R24 clear of the screw head on board A and re-route (a FAIL in the logic checks).
+- Run the rev 0.4 firmware on a real board; so far it has only run in simulation (see [flashing.md](flashing.md)).
 - Get a new JLCPCB quote: 6 layers, via-in-pad, two probes per panel, new parts. The $300 quote on file is rev 0.1.
-- Place the rev 0.4 boards in `probe mule v201` and re-shoot the assembly views.
+- Settle board B: it collides with the printed battery shell in `probe mule v201`.
 - Decide the board finish and whether the gold wordmark goes into the fabrication files.
 - Choose a license.
 

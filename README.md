@@ -4,8 +4,10 @@ Test-bed electronics for the LemonZest wireless touch probe being designed in th
 Discord (`#lemonzest-probing-and-tool-setting`). The probe mechanics are shopkeeper's design (`probe mule v201`);
 this repo holds the circuit boards that bolt onto it, their documentation, and the plan for proving them out.
 
-**Status: rev 0.4, untested design.** Nothing here has been built or powered, and there is no firmware for this
-revision yet. Read [docs/limitations.md](docs/limitations.md) and
+**Status: rev 0.4, untested design.** No board has been made or powered. Firmware 0.4.0 exists and passes a
+simulated run, but has never run on hardware. Placing the boards in the Fusion model found one layout defect
+(board A, R24 partly under a screw head) and showed that board B does not fit beside the printed battery shell;
+both are in the checklist. Read [docs/limitations.md](docs/limitations.md) and
 [docs/pre-order-checklist.md](docs/pre-order-checklist.md) before ordering boards.
 
 Rev 0.4 follows the discussion of 2026-11-30 (k1, shopkeeper, Dan Mills). The short version:
@@ -58,6 +60,7 @@ No miniMonster logo appears on these open-source boards - the mM mark is shopkee
 | `hardware/panel/` | Two probes (2x board A, 2x board B) in one 66 x 60 mm panel, with JLCPCB upload files. |
 | `hardware/tools/` | Scripts that generate the schematics, placement, routing, outputs and checks. `gen_sch.py` is the netlist. |
 | `hardware/archive/` | Schematics of the nRF52840 variant drawn during the first review. |
+| `firmware/rev0.4-mspm0/` | Rev 0.4 firmware (C, MSPM0G3519) with a simulated-board test. Never run on hardware. |
 | `firmware/rev0.1-stm32/` | Rev 0.1 firmware, for reference only. |
 | `cad/` | STEP models of both boards and how they sit in the probe. |
 | `docs/` | Design notes, review comparison, limitations, logic checks, checklist, test plan, flashing, future work. |
@@ -85,12 +88,18 @@ Panel for fabrication (two probes):
 
 ## On the probe
 
-The boards have not been placed in the Fusion model for rev 0.4. These views show the rev 0.2 boards in
-`probe v218`; the outline of board A has changed since (shorter tab).
+The rev 0.4 boards placed in `probe mule v201` and checked for collisions against its visible parts:
 
-| Front (board A) | Back (board B) |
+- **Board A** sits on its three standoffs and clears the body, the cell and the mechanism, with one exception:
+  **R24 is 0.33 mm under the lower-left screw head** (the heads are 3.5 mm across). It has to move before a build.
+- **Board B occupies the same space as the printed battery shell** in the model. The two cannot be fitted
+  together as drawn; the back view below has the shell hidden.
+
+| Front (board A) | Back (board B, battery shell hidden) |
 |---|---|
-| ![Assembly, front](docs/images/fusion_assembly_rev02.png) | ![Assembly, back](docs/images/fusion_assembly_back_rev02.png) |
+| ![Assembly, front](docs/images/fusion_assembly_rev04.png) | ![Assembly, back](docs/images/fusion_assembly_back_rev04.png) |
+
+Plain board models, no copper detail. The header pins drawn in the link holes are not fitted.
 
 ## Read next
 
@@ -100,7 +109,7 @@ The boards have not been placed in the Fusion model for rev 0.4. These views sho
 4. [docs/logic-checks.md](docs/logic-checks.md) - generated checks of the design against its own rules.
 5. [docs/pre-order-checklist.md](docs/pre-order-checklist.md) - what must be verified before fabrication.
 6. [docs/how-it-works.md](docs/how-it-works.md) - how the probe triggers and what limits its accuracy.
-7. [docs/flashing.md](docs/flashing.md) - firmware status and programming over SWD.
+7. [docs/flashing.md](docs/flashing.md) and [firmware/rev0.4-mspm0/](firmware/rev0.4-mspm0/README.md) - firmware, how it was checked, programming over SWD.
 8. [docs/setup-and-use.md](docs/setup-and-use.md) - assembly, battery, wiring to the machine (written for rev 0.1).
 9. [docs/test-plan.md](docs/test-plan.md) - bring-up and measurement plan (written for rev 0.1).
 10. [docs/future-work.md](docs/future-work.md) - open items and next revisions.
