@@ -66,6 +66,8 @@ void bq_low_power(void) { pin_set(M_BQ_LP, false); }
 #define MLX_CTRL1     0x0E
 #define MLX_CTRL2     0x0F
 #define MLX_RST       0x11
+#define MLX_CTRL3     0x14
+#define MLX_CTRL4     0x15
 #define MLX_CID_VALUE 0x94
 #define MLX_RST_VALUE 0x06
 #define MLX_DRDY      0x01
@@ -77,7 +79,11 @@ bool mlx_begin(const i2c_bus_t *b) {
     if (!i2c_write(b, MLX_ADDR, MLX_RST, MLX_RST_VALUE)) return false;
     delay_us(5000);
     if (!i2c_read(b, MLX_ADDR, MLX_CID, &id, 1) || id != MLX_CID_VALUE) return false;
-    return i2c_write(b, MLX_ADDR, MLX_CTRL2, (uint8_t)(MLX_CONFIG << 6));
+    // CTRL2 bit 3 stays set (interrupt function on INTB, not on SCL). CTRL3: OSR on, X/Y filter, temperature
+    // filter at its reset value. CTRL4: reserved bits 7 and 4 stay set, Z filter.
+    return i2c_write(b, MLX_ADDR, MLX_CTRL2, (uint8_t)((MLX_CONFIG << 6) | 0x08)) &&
+           i2c_write(b, MLX_ADDR, MLX_CTRL3, (uint8_t)(0xC0 | (MLX_FILTER << 3) | 0x01)) &&
+           i2c_write(b, MLX_ADDR, MLX_CTRL4, (uint8_t)(0x90 | MLX_FILTER));
 }
 
 bool mlx_start(const i2c_bus_t *b) { return i2c_write(b, MLX_ADDR, MLX_CTRL1, MLX_SINGLE_XYZ); }
@@ -86,7 +92,14 @@ int mlx_poll(const i2c_bus_t *b, int16_t xyz[3]) {
     uint8_t d[8];
     if (!i2c_read(b, MLX_ADDR, MLX_STAT1, d, 8)) return -1;
     if (!(d[0] & MLX_DRDY)) return 0;
-    for (uint8_t i = 0; i < 3; i++) xyz[i] = (int16_t)((uint16_t)d[1 + 2 * i] | ((uint16_t)d[2 + 2 * i] << 8));
+    // STAT2 bits 0-2 flag an axis past full scale; its data is then not valid. Hold it at full scale with the
+    // sign it had on the last good reading, so an over-travel keeps reading as large.
+    static int16_t last[2][3];
+    int16_t *keep = last[b == &BUS_MAG1 ? 0 : 1];
+    for (uint8_t i = 0; i < 3; i++) {
+        if (d[7] & (1u << i)) xyz[i] = keep[i] < 0 ? -32767 : 32767;
+        else keep[i] = xyz[i] = (int16_t)((uint16_t)d[1 + 2 * i] | ((uint16_t)d[2 + 2 * i] << 8));
+    }
     return 1;
 }
 

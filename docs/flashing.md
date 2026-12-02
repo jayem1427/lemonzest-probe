@@ -1,6 +1,6 @@
 # Firmware and flashing - rev 0.4
 
-Firmware 0.4.0 is in [`firmware/rev0.4-mspm0/`](../firmware/rev0.4-mspm0/README.md). It compiles for the
+Firmware 0.4.1 is in [`firmware/rev0.4-mspm0/`](../firmware/rev0.4-mspm0/README.md). It compiles for the
 MSPM0G3519 and passes a run on an emulated CPU with simulated chips, but **it has never run on a real board**.
 
 ## What the firmware does

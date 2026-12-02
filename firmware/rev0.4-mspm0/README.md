@@ -2,7 +2,7 @@
 
 **Status: compiles, links and passes a simulated run. It has never run on a real board.**
 
-Plain C on TI's device headers, no RTOS, about 4.4 kB of flash. Version 0.4.0.
+Plain C on TI's device headers, no RTOS, about 4.5 kB of flash. Version 0.4.1.
 
 ## What it does
 
@@ -54,6 +54,16 @@ caught. Interrupts are not emulated. Nothing here replaces a first power-up on t
   it; codes are now kept 5 ms apart.
 - **If the accelerometer does not answer, the firmware refuses to sleep**, because nothing could wake it.
 
+## Changed in 0.4.1 (from reading the MLX90394 datasheet, rev 004)
+
+- **CTRL2 was written with bit 3 cleared.** That bit selects where the chip's interrupt function goes; cleared,
+  it is the SCL pin. 0.4.0 cleared it by accident when it set the range. 0.4.1 keeps it set (INTB pin).
+- **The filter is now set, to the fastest setting** (`MLX_FILTER` in `config.h`). 0.4.0 left the chip default,
+  about 6.5 ms per sample; it is now about 1.7 ms. See [../../docs/simulation.md](../../docs/simulation.md).
+- **Past full scale the chip's data is not valid** and it sets a flag per axis in STAT2. 0.4.1 reads the flags
+  and holds a flagged axis at full scale with its last good sign. The simulated run does not drive a sensor
+  past full scale, so this path is not exercised.
+
 ## IR codes (placeholder)
 
 A code is N bursts of 38 kHz carrier, 0.6 ms on and 0.6 ms off: 1 = hit, 2 = ready (also sent on release and
@@ -64,7 +74,7 @@ format is only a stand-in. k1's suggestion of the UART's IrDA mode on PA10 is no
 
 - Never run on hardware. Register use for the BQ25155 battery reading (start-conversion bit) is from the
   datasheet and has no second source.
-- Magnetometer filter and rate settings are the chip defaults; the trigger threshold is a guess.
+- The trigger threshold is above the datasheet noise by calculation only; it has not met a real sensor.
 - Awake current is not optimised: the MCU runs at 32 MHz and polls continuously.
 - Settings are compile-time only. There is no serial console; the debug port is SWD.
 - Charge current, charge voltage and the charger's limits are left at the BQ25155 defaults.
@@ -80,7 +90,7 @@ python tools/check_pins.py
 pip install unicorn && python tools/sim.py   # about 2 minutes
 ```
 
-`release/lemonzest-probe-0.4.0.hex` is the build these checks ran on. Flashing: [../../docs/flashing.md](../../docs/flashing.md).
+`release/lemonzest-probe-0.4.1.hex` is the build these checks ran on. Flashing: [../../docs/flashing.md](../../docs/flashing.md).
 
 | File | Contents |
 |---|---|

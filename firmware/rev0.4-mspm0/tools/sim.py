@@ -140,7 +140,7 @@ class Mag(I2CSlave):
         self.power_cycle()
 
     def power_cycle(self):
-        self.reg, self.ready_at, self.drdy, self.data, self.unknown = {0x0A: 0x94, 0x0B: 0xAA, 0x0E: 0x70, 0x0F: 0}, None, 0, [0] * 6, []
+        self.reg, self.ready_at, self.drdy, self.data, self.unknown = {0x0A: 0x94, 0x0B: 0xAA, 0x0E: 0x70, 0x0F: 0x08, 0x14: 0xE1, 0x15: 0x95}, None, 0, [0] * 6, []
         self.reset_bus()
 
     def read_reg(self, r):
@@ -152,21 +152,24 @@ class Mag(I2CSlave):
             return self.data[r - 1]
         if r == 0x07:
             self.drdy = 0
-            return 0
+            return getattr(self, 'ovf', 0)
         if r not in self.reg:
             self.unknown.append(("read", r))
         return self.reg.get(r, 0)
 
     def write_reg(self, r, v):
         if r == 0x11 and v == 0x06:
-            self.reg.update({0x0E: 0x70, 0x0F: 0})
+            self.reg.update({0x0E: 0x70, 0x0F: 0x08, 0x14: 0xE1, 0x15: 0x95})
         elif r == 0x0E:
             self.reg[r] = v
-            if v & 0x0F == 1:   # single measurement: sample the field now, ready 1.5 ms later (assumed)
+            if v & 0x0F == 1:   # single measurement: sample the field now; ready after the datasheet conversion time
                 f = self.b.field(self.name)
                 self.data = [x for c in f for x in (c & 0xFF, (c >> 8) & 0xFF)]
-                self.ready_at = self.b.cycles + int(0.0015 * CPU_HZ)
-        elif r == 0x0F:
+                self.ovf = sum(1 << i for i, c in enumerate(f) if abs(c - 65536 if c > 32767 else c) > 32752)
+                fxy, fz = (self.reg[0x14] >> 3) & 7, self.reg[0x15] & 7
+                us = 2 * (113 + 107 * 2 ** fxy) + (113 + 107 * 2 ** fz) + 73
+                self.ready_at = self.b.cycles + int(us * 1e-6 * CPU_HZ)
+        elif r in (0x0F, 0x14, 0x15):
             self.reg[r] = v
         else:
             self.unknown.append(("write", r, v))

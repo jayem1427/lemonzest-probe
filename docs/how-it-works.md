@@ -48,10 +48,10 @@ rests on the carrier's rim, which gives 0.43. Which one is right depends on wher
   lubrication of the seat set the repeatability. A resin print will not represent this.
 - **Piston guidance.** If the piston moves sideways as well as up, the reading depends on direction. The model
   says 0.05 mm of sideways magnet movement reads as 26 counts, which is 40 % of the trigger threshold.
-- **Sensor noise against speed.** The trigger needs about 2.5 um of magnet lift at the default threshold. If the
-  sensor noise forces a higher threshold, pre-travel grows in proportion. At 100 mm/min, 1 ms of timing spread
-  is 1.7 um. Dan Mills's suggestion of an analog Hall sensor with a comparator addresses this.
-- **Sensor range.** The sensors sit at about 75 % of their range at rest and pass it after about 0.4 mm of
+- **Sensor noise against speed.** The probe can only trigger when a sample arrives. With the fastest filter a
+  sample takes about 1.7 ms, which is 2.9 um of travel at 100 mm/min, or about 1 um of spread
+  ([simulation.md](simulation.md)). Probing slower tightens it. Dan Mills's suggestion of an analog Hall sensor with a comparator addresses this.
+- **Sensor range.** The sensors sit at about 77 % of their typical range at rest (87 % of the minimum) and pass it after about 0.4 mm of
   magnet lift (see [simulation.md](simulation.md)).
 - **Magnetic parts nearby.** Steel parts near the magnet shift the field. The effect is a fixed offset, but it
   uses up sensor range.

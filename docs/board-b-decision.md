@@ -1,8 +1,8 @@
 # Board B: keep it or drop it?
 
-**Current position (2026-12-01): keep board B, as an option.** It stays in the design files and in the panel.
-Board A is a complete probe without it, and the logic checks test that. Nothing below is decided for good; this
-page records both sides so the choice can be made once there is evidence.
+**Decided 2026-12-02: no rear board.** Shopkeeper: "no rear board". Board B will be removed in rev 0.5, and the
+wired test output has to move to board A or go. The rev 0.4.1 files still contain board B. The arguments below
+are kept as the record of why it was an option.
 
 ## What board B is in rev 0.4
 

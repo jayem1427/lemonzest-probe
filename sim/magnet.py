@@ -56,7 +56,7 @@ def lift_at(counts):
 
 if __name__ == "__main__":
     a, b = field(SENS_Z[0]), field(SENS_Z[1])
-    print("at rest   A: By %.0f  Bz %.0f uT   B: By %.0f  Bz %.0f uT   (range +/-50000 uT)" % (a[1], a[2], b[1], b[2]))
+    print("at rest   A: By %.0f  Bz %.0f uT   B: By %.0f  Bz %.0f uT   (range +/-49100 uT typical, +/-43600 minimum)" % (a[1], a[2], b[1], b[2]))
     slope = metric(0.001) / 1.0
     print("sensitivity near rest: %.1f counts (%.0f uT) per um of magnet lift" % (slope, slope * UT_PER_COUNT))
     ratio = (SEAT_R + TOP_R) / LEVER

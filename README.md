@@ -4,7 +4,7 @@ The LemonZest wireless touch probe is being designed in the miniMonster automati
 (`#lemonzest-probing-and-tool-setting`). This repo is for the whole system. Today it holds the electronics
 (circuit boards and firmware), simulations of the sensing and the supply, the plan for the IR receiver, the
 documentation and the test plan. The probe mechanics
-are shopkeeper's design (`probe mule v201`); the CAD for them is not in this repo.
+are shopkeeper's design (`probe mule v201`); the model is in [`cad/`](cad/README.md) with his permission.
 
 ![The probe: front, USB side, back](docs/images/probe_overview_rev041.png)
 
@@ -24,10 +24,10 @@ A touch tips the stylus carrier, the carrier lifts a piston, and a magnet in the
 sensors on the board. The picture is drawn from a section of the model and a computed field; the motion is
 exaggerated. More in [docs/how-it-works.md](docs/how-it-works.md) and [docs/simulation.md](docs/simulation.md).
 
-**Status: rev 0.4.1, untested design.** No board has been made or powered. Firmware 0.4.0 exists and passes a
+**Status: rev 0.4.1, untested design.** No board has been made or powered. Firmware 0.4.1 exists and passes a
 simulated run, but has never run on hardware. Rev 0.4.1 moves one resistor (R24) and one via on board A out
-from under a screw head; nothing else changed. Board B does not fit beside the printed battery shell and stays
-optional: [docs/board-b-decision.md](docs/board-b-decision.md) has both sides of that. Read [docs/limitations.md](docs/limitations.md) and
+from under a screw head; nothing else changed. **Rev 0.5 is planned, not drawn:** shopkeeper has confirmed there is no rear board, so board B goes, and the four IR LEDs move
+to the lower outer edges, front and back ([docs/future-work.md](docs/future-work.md)). The files here are still rev 0.4.1. Read [docs/limitations.md](docs/limitations.md) and
 [docs/pre-order-checklist.md](docs/pre-order-checklist.md) before ordering boards.
 
 Rev 0.4 follows the discussion of 2026-11-30 (k1, shopkeeper, Dan Mills). The short version:
@@ -83,7 +83,7 @@ No miniMonster logo appears on these open-source boards - the mM mark is shopkee
 | `firmware/rev0.4-mspm0/` | Rev 0.4 firmware (C, MSPM0G3519) with a simulated-board test. Never run on hardware. |
 | `sim/` | Simulations: magnet field at the sensors, supply during the IR codes. |
 | `receiver/` | Plan for the IR receiver: off-the-shelf first, then a custom board. Nothing drawn yet. |
-| `cad/` | STEP models of both boards and how they sit in the probe. |
+| `cad/` | The probe model with the board placed (STEP and Fusion archive), and STEP models of the boards. |
 | `docs/` | How it works, simulation, design notes, reviews, limitations, logic checks, checklist, test plan, flashing, next steps. |
 
 ## The two boards

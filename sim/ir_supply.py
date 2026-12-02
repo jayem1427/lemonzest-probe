@@ -6,7 +6,7 @@ import sys
 
 VF, R_LED = 1.35, 33.0           # hardware/tools/checks.py
 ON_US, OFF_US, CYCLES, GAP_US, BURSTS = 8, 17, 23, 600, 4   # firmware config.h
-R_SWITCH = 0.15                  # ohm, BQ25155 battery switch (assumption, not read from the datasheet)
+R_SWITCH = 0.135                 # ohm, BQ25155 cell-to-PMID switch, datasheet maximum (typical 0.1)
 C_A, C_B = 48.4e-6, 22e-6        # fitted on PMID: board A, and board B's extra capacitor
 DT = 0.25e-6
 
@@ -43,6 +43,6 @@ if __name__ == "__main__":
         for r_cell in (0.5, 1.5, 3.0):
             tr = run(3.7, r_cell, 4, C_A, 0.4, trace=True)[3]
             ax.plot([p[0] for p in tr], [p[1] for p in tr], lw=0.8, label="cell resistance %.1f ohm" % r_cell)
-        ax.axhline(3.0, color="C3", ls="--"); ax.text(0.02, 3.02, "3.0 V: cell-undervoltage level to check in the BQ25155 datasheet", color="C3", fontsize=8)
+        ax.axhline(3.0, color="C3", ls="--"); ax.text(0.02, 3.02, "3.0 V: the BQ25155 disconnects the cell below this (default setting)", color="C3", fontsize=8)
         ax.set(xlabel="time, ms", ylabel="PMID, V", title="Alarm code (4 bursts), board A alone, 3.7 V cell, capacitors at 40 % of nominal")
         ax.legend(loc="lower right"); ax.grid(alpha=.3); fig.tight_layout(); fig.savefig(sys.argv[sys.argv.index("--plot") + 1], dpi=110)

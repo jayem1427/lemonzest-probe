@@ -4,28 +4,39 @@ Nothing here has been built. Work through this list before sending files to a fa
 [limitations.md](limitations.md) first. Run `hardware/tools/checks.py` after any change; its current output is
 [logic-checks.md](logic-checks.md).
 
-## Questions for the people who know
+## Answered (shopkeeper, 2026-12-02)
 
-1. **Shopkeeper: board B and the printed battery shell collide.** Placed in `probe mule v201`, board B occupies
-   the same space as the shell (they overlap across the whole board). Board B is kept as an option for now
-   ([board-b-decision.md](board-b-decision.md)). Is a rear board still part of the mechanical design? If so the
-   shell has to change.
-2. **Shopkeeper: where do the cell wires come through?** J4 is on the left of board A (outer-face view), beside
-   the zero button. The cell in the model sits on the USB side.
-3. **Shopkeeper: IR LEDs.** Two face forward and two fire out of the left and right edges from the inner face.
-   Is that what "front AND back of the pcb at the edges" meant?
-4. **k1: status LED turn-off.** The LEDs sit between PMID (up to 4.2 V on battery, 4.5 V on USB) and a 1.8 V pin.
-   Blue or white needs about 2.3 V to conduct, which leaves almost no margin: expect a faint glow on USB. By the
-   same sum a red LED (about 1.5 V) would stay lit, although the review said red is probably fine.
-5. **k1: capacitors under bias.** The 22 uF (PMID) and 2.2 uF parts are 6.3 V types on 4 to 5 V nets. Are the
+| Question | Answer | What it means |
+|---|---|---|
+| Is a rear board still part of the design? | "no rear board" | Board B goes in rev 0.5 |
+| Where do the cell wires come through? | "i will modify that cover once i have a cell" | Nothing to change on the board |
+| IR LEDs | "an led on the lower outer edge on the front, AND the back of the pcb", "4 total", "wide angle" | Rev 0.5: two on the front and two on the back at the lower outer edges, wide-angle parts. Today's LEDs are in the wrong places |
+| Magnet and sensor range | "the magnet is sized and sensors positioned for the spensor specs" | Left as it is. The field model says the margin is thin, so it stays in the test plan (3.1, 3.4) |
+| May the mechanical CAD be public? | "mechanical cad can go public" | Now in `cad/` |
+| Cover over board A? | "there is no cover for the front side mule board. its just open" | The renders are right |
+
+His reply "till we try it" was to an unnumbered item; it is read here as the receiver and code-format questions.
+
+## Answered from the datasheets (2026-12-02)
+
+| Question | Answer | Source |
+|---|---|---|
+| MLX90394 past full scale | The data is "not correct" and a flag per axis is set in STAT2 (bits 0 to 2). It does not say hold or wrap. Firmware 0.4.1 now reads the flags and holds the axis at full scale | Melexis datasheet rev 004, section 5.3.5 |
+| MLX90394 range | +/-49.1 mT typical, **+/-43.6 mT minimum**. The model's rest field is about 38 mT | same, table 12 |
+| MLX90394 noise | 6.5 uT rms per axis at the fastest filter in the range used; 1.4 times less per filter step | same, table 12 and figures 5, 6 |
+| BQ25155 cell-undervoltage cut-off | 3.0 V by default (settable 2.2 to 3.0 V), 150 mV hysteresis, +/-3 %. No delay is given, so treat it as immediate | TI datasheet SLUSDO1B, register table and 8.5 |
+| BQ25155 switch resistance, cell to PMID | 100 mOhm typical, 135 mOhm maximum | same, 8.5 |
+| LIR1040 internal resistance | **Not found.** Larger cells of the same kind list 500 to 600 mOhm maximum. Measure it (test 5.3) | EEMB product list only |
+
+## Still open
+
+1. **k1: status LED turn-off.** The LEDs sit between PMID (up to 4.2 V on battery, 4.5 V on USB) and a 1.8 V pin.
+   Blue or white needs about 2.3 V to conduct, which leaves almost no margin: expect a faint glow on USB.
+2. **k1: capacitors under bias.** The 22 uF (PMID) and 2.2 uF parts are 6.3 V types on 4 to 5 V nets. Are the
    real values enough for the BQ25155, or should they be 10 V or 16 V parts in a larger case?
-
-6. **Shopkeeper: magnet strength.** By the field model the sensors sit at about 75 % of their +/-50 mT range at
-   rest and pass it after about 0.4 mm of magnet lift ([simulation.md](simulation.md)). Is a smaller magnet or a
-   larger gap possible?
-7. **k1: MLX90394 past full scale.** Does the reading hold at the limit or wrap? The over-travel alarm depends on it.
-8. **k1 and shopkeeper: IR code format.** Burst counts as now, or IrDA bytes? It decides the receiver
+3. **k1 and shopkeeper: IR code format.** Burst counts as now, or IrDA bytes? It decides the receiver
    ([../receiver/README.md](../receiver/README.md)).
+4. **Wired test output without board B:** move it to board A in rev 0.5, or drop it?
 
 ## Fixed in rev 0.4.1
 
@@ -59,7 +70,7 @@ Nothing here has been built. Work through this list before sending files to a fa
 13. **Sensor range.** MLX90394 measures up to +/-50 mT. Check the magnet's field at both sensors.
 14. **Parts to order in** (not found in JLCPCB stock): MSPM0G3519SRHBR, MLX90394RLD-AAA-000-RE, BQ25155YFPR,
     TPS7A0218PDQNR. JLCPCB can order from TI. The side-firing LED showed about 2000 in stock.
-15. **Firmware has never run on hardware.** Version 0.4.0 compiles and passes a simulated run
+15. **Firmware has never run on hardware.** Version 0.4.1 compiles and passes a simulated run
     ([firmware/rev0.4-mspm0](../firmware/rev0.4-mspm0/README.md)). The zero button cannot wake the probe from
     sleep (it is the bootloader pin); only motion does.
 

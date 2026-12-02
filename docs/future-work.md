@@ -2,26 +2,24 @@
 
 ## Next steps, in order
 
-1. **Get the open questions answered** (shopkeeper and k1): the list is at the top of
-   [pre-order-checklist.md](pre-order-checklist.md).
-2. **Look up three datasheet facts the simulations turned up** ([simulation.md](simulation.md)): what the
-   MLX90394 reports past full scale, the BQ25155 cell-undervoltage level and delay, and the LIR1040's internal
-   resistance.
-3. **Decide on the magnet.** The model puts the sensors at 75 % of range at rest and past it after 0.4 mm of
-   lift. A smaller magnet or a larger gap may be wanted before boards are made. This is shopkeeper's call.
-4. **Bench set of evaluation boards** running the firmware (MCU LaunchPad, charger module, two magnetometer
-   breakouts, accelerometer breakout). It tests what simulation cannot: register use, pin functions, sensor
-   noise.
-5. **Off-the-shelf IR receiver** on the bench with that set ([../receiver/README.md](../receiver/README.md)), and
+1. **Rev 0.5 of board A**, from shopkeeper's answers of 2026-12-02:
+   - remove board B and the four link holes;
+   - four wide-angle IR LEDs at the lower outer edges, two on the front and two on the back, replacing the two
+     at the top edge and the two side-firing ones;
+   - decide where the wired test output goes (on board A, or dropped);
+   - put the gold wordmark into the fabrication files (bare copper under a solder-mask opening; order with
+     black mask and ENIG finish), placed where the body's bottom ring does not hide it;
+   - then the usual checks, the fit check in the Fusion model, and new renders.
+2. **Bench set of evaluation boards** running the firmware (MCU LaunchPad, charger module, two magnetometer
+   breakouts, accelerometer breakout). It tests what simulation cannot: register use, pin functions, real noise.
+3. **Off-the-shelf IR receiver** on the bench with that set ([../receiver/README.md](../receiver/README.md)), and
    settle the code format.
-6. **Board review by a person** who lays out boards for a living, or a redo from the netlist and the DXF
-   ([limitations.md](limitations.md)).
-7. **New JLCPCB quote** for rev 0.4.1. The $300 quote on file is rev 0.1.
-8. **Order boards**, then follow [test-plan.md](test-plan.md).
-9. **Custom receiver board**, once the off-the-shelf one has shown what it needs to be.
+4. **Board review by a person** who lays out boards for a living ([limitations.md](limitations.md)).
+5. **New JLCPCB quote** for rev 0.5. The $300 quote on file is rev 0.1.
+6. **Order boards**, then follow [test-plan.md](test-plan.md).
+7. **Custom receiver board**, once the off-the-shelf one has shown what it needs to be.
 
-Also open: board B ([board-b-decision.md](board-b-decision.md)), the board finish and whether the gold wordmark
-goes into the fabrication files, and a license.
+Also open: a license.
 
 ## The board-to-board connection
 

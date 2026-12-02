@@ -28,7 +28,7 @@ numbers).
 | # | Check | Pass |
 |---|---|---|
 | 2.1 | SWD connects through the Tag-Connect pads | MCU identified |
-| 2.2 | Flash firmware 0.4.0 | White LED blinks once at start-up |
+| 2.2 | Flash firmware 0.4.1 | White LED blinks once at start-up |
 | 2.3 | If it blinks 2, 3 or 4 times | Charger, accelerometer or magnetometers are silent: stop and find out why |
 | 2.4 | Button: short press, 2 s hold | New zero; sleeps |
 | 2.5 | Motion wake | Wakes on a tap; does not wake on the button |
