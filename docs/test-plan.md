@@ -1,4 +1,4 @@
-# Test plan - rev 0.4.1
+# Test plan - rev 0.5
 
 Targets marked *provisional* are starting points. "Predicted" values come from [simulation.md](simulation.md)
 and are there to be proved wrong. Record every result in `docs/test-log.md` (date, board, firmware commit,
@@ -13,7 +13,7 @@ numbers).
 | 0.3 | Fit on `probe mule v201`: holes, tab, USB plug, screw heads | Board seats flat on three standoffs; nothing under a screw head |
 | 0.4 | Push the stylus through its full travel | Nothing on the inner face touches the piston, magnet or spring |
 
-## Stage 1 - power (board A alone, bench supply through 1 ohm in place of the cell, limited to 50 mA)
+## Stage 1 - power (bench supply through 1 ohm in place of the cell, limited to 50 mA)
 
 | # | Check | Pass |
 |---|---|---|
@@ -23,7 +23,7 @@ numbers).
 | 1.4 | Charge termination | Holds 4.16 - 4.24 V |
 | 1.5 | Status LEDs with pins left open, on battery and on USB | Dark; note any glow on USB (expected by the logic checks) |
 
-## Stage 2 - bring-up (board A, no mechanism)
+## Stage 2 - bring-up (no mechanism)
 
 | # | Check | Pass |
 |---|---|---|
@@ -33,7 +33,8 @@ numbers).
 | 2.4 | Button: short press, 2 s hold | New zero; sleeps |
 | 2.5 | Motion wake | Wakes on a tap; does not wake on the button |
 | 2.6 | Sleep current at the cell | Under 700 nA (budget 577 nA) |
-| 2.7 | IR LEDs during a code (phone camera) | All four light |
+| 2.7 | IR LEDs during a code (phone camera) | All four light: two on the front, two on the back |
+| 2.10 | J2 hole 2 through 10k to 5 V, press the stylus | Low while touching, 5 V otherwise |
 | 2.8 | Scope PMID during the alarm code | Predicted: stays above 3.4 V on a healthy cell. Record the lowest value |
 | 2.9 | Battery reading against a multimeter | Within 2 % |
 

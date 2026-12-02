@@ -1,4 +1,4 @@
-# Firmware and flashing - rev 0.4
+# Firmware and flashing - board rev 0.5, firmware 0.4.1
 
 Firmware 0.4.1 is in [`firmware/rev0.4-mspm0/`](../firmware/rev0.4-mspm0/README.md). It compiles for the
 MSPM0G3519 and passes a run on an emulated CPU with simulated chips, but **it has never run on a real board**.
@@ -21,7 +21,7 @@ MSPM0G3519 and passes a run on an emulated CPU with simulated chips, but **it ha
 
 ## Flashing
 
-Programming is over SWD through the six Tag-Connect pads on the inner face of board A (J3):
+Programming is over SWD through the six Tag-Connect pads on the inner face of the board (J3):
 
 | Pad | Signal |
 |---|---|

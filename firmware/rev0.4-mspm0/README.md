@@ -1,4 +1,4 @@
-# Firmware for board A rev 0.4 (MSPM0G3519)
+# Firmware for the probe board, rev 0.4 and rev 0.5 (MSPM0G3519)
 
 **Status: compiles, links and passes a simulated run. It has never run on a real board.**
 

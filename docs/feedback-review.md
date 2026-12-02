@@ -215,3 +215,14 @@ Board A works with board B absent; either/or parts are not both fitted; FET rati
 schematic fields name the fitted part; IR pulse current against the cell and the hold-up capacitors; capacitors
 above half their rated voltage; outline, holes and sensor positions against the Fusion model; side-firing LEDs
 point out of the edge.
+
+# Round 4: shopkeeper's answers of 2026-12-02 and rev 0.5
+
+| Said | Rev 0.5 |
+|---|---|
+| "no rear board" | Board B removed; its files are archived |
+| LEDs "on the lower outer edge on the front, AND the back of the pcb", "4 total", "wide angle" | Four 0603 wide-angle IR LEDs at the left and right edges above the lower screws, two per face |
+| "the magnet is sized and sensors positioned for the spensor specs" | Sensor positions unchanged; the field model agrees within its error ([simulation.md](simulation.md)) |
+| "mechanical cad can go public" | The probe model is in `cad/` |
+| "there is no cover for the front side mule board. its just open" | Nothing changed for a cover |
+| "logo should be enig, board black" (earlier) | The wordmark is now copper under a mask opening in the fabrication files |

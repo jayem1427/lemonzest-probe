@@ -25,7 +25,7 @@ wait until the code format has been proven with it.
 |---|---|---|
 | IR sensor | A 38 kHz receiver module on a breakout (Vishay TSOP38238 or TSOP4838 family; many hobby breakouts carry one) | Output goes low while a burst is present. Runs from 3.3 or 5 V |
 | Decoder | Any small microcontroller board with a timer capture input | A LaunchPad for the MSPM0 keeps one toolchain for probe and receiver |
-| Output | An optocoupler or open-drain transistor module rated for 24 V | Matches the wired test output of board B |
+| Output | An optocoupler or open-drain transistor module rated for 24 V | Matches the wired test output of the probe (J2) |
 | Power | 5 V from a USB supply, or a 24 V to 5 V module from the machine supply | |
 
 This is a bench build on a breadboard or a strip of protoboard in a box. It answers the questions that decide

@@ -1,4 +1,4 @@
-"""Part list + intended netlist of the two probe boards, rev 0.4 (board A is the whole probe; board B is an optional back board: IR LEDs + wired test output).
+"""Part list + intended netlist of the two probe boards, rev 0.5 (board A is the whole probe; board B was dropped in rev 0.5 and is kept only for reference).
 draw_sch.py executes the block between the ROOT and BIG assignments and draws/verifies the schematics from it."""
 import os
 
@@ -16,7 +16,7 @@ FET = ("Transistor_FET:CSD13380F3", "ProbeFP:Texas_FemtoFET_F4_1.0x0.6mm")   # s
 MH = ("Mechanical:MountingHole", "MountingHole:MountingHole_2.2mm_M2")
 LEDS = ("Device:LED", "LED_SMD:LED_Kingbright_KPA-3010_3x2x1mm")   # right-angle (side-firing); pad 3 is mechanical only
 LINK = ("Connector_Generic:Conn_01x04", "Connector_PinHeader_1.27mm:PinHeader_1x04_P1.27mm_Vertical")
-LINKNETS = {"1": "PMID", "2": "IR_K", "3": "TRIG_OUT", "4": "GND"}
+LINKNETS = {"1": "PMID", "2": "PROBE_OD", "3": "TRIG_OUT", "4": "GND"}   # J2, the wired test output holes
 WIRE2 = ("Connector_Generic:Conn_01x02", "Connector_Wire:SolderWire-0.1sqmm_1x02_P3.6mm_D0.4mm_OD1mm")
 
 
@@ -90,8 +90,9 @@ A = {  # group title -> [(kind, ref, value, nets)]
       "B9": "VBUS", "A5": "CC1", "B5": "CC2"}),
     (R, "R11", "5k1", {"1": "CC1", "2": "GND"}), (R, "R12", "5k1", {"1": "CC2", "2": "GND"})],
  "STATUS LEDS + IR TX": led("D1", "R13", "LED_1", "BLUE") + led("D2", "R15", "LED_2", "WHITE")
-    + ir("D3", "D4", "R17", "R18", "C10") + ir("D5", "D6", "R24", "R25", kind=LEDS, val="IR940-SIDE", n=3)
-    + [(FET, "Q3", "CSD17381F4", {"1": "IR_TX", "2": "GND", "3": "IR_K"}), (R, "R19", "100k", {"1": "IR_TX", "2": "GND"})],
+    + ir("D3", "D4", "R17", "R18", "C10") + ir("D5", "D6", "R24", "R25", n=3)
+    + [(FET, "Q3", "CSD17381F4", {"1": "IR_TX", "2": "GND", "3": "IR_K"}), (R, "R19", "100k", {"1": "IR_TX", "2": "GND"}),
+       (FET, "Q4", "CSD17381F4", {"1": "TRIG_OUT", "2": "GND", "3": "PROBE_OD"}), (R, "R26", "100k", {"1": "TRIG_OUT", "2": "GND"})],
  "BATTERY": [
     (WIRE2, "J4", "CELL", {"1": "BAT_N", "2": "BAT"}),
     (R, "R23", "0R", {"1": "BAT_N", "2": "GND"}),
@@ -99,7 +100,7 @@ A = {  # group title -> [(kind, ref, value, nets)]
      {"1": "XB_VDD", "2": "BAT_N", "3": "BAT_N", "4": "GND", "5": "BAT_N"}),
     (R, "R22", "100R DNP", {"1": "BAT", "2": "XB_VDD"}), (C, "C18", "100n DNP", {"1": "XB_VDD", "2": "BAT_N"})],
  "LINK + MOUNTING": [
-    (LINK, "J2", "LINK", LINKNETS),
+    (LINK, "J2", "OUT", LINKNETS),
     (MH, "H1", "M2", {}), (MH, "H2", "M2", {}), (MH, "H3", "M2", {})],
 }
 

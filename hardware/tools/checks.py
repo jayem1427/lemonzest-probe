@@ -9,7 +9,7 @@ ROOT = os.path.abspath(os.path.join(HERE, ".."))
 t = open(SRC, encoding="utf-8").read()
 ns = {"os": os, "__file__": SRC}
 exec(t[t.index("ROOT ="):t.index("BIG =")], ns)
-BOARDS = {"A": ns["A"], "B": ns["B"]}
+BOARDS = {"A": ns["A"]}
 out, fails, warns = [], 0, 0
 
 
@@ -32,22 +32,16 @@ def nets(b):
     return n
 
 
-NA, NB = nets("A"), nets("B")
+NA = nets("A")
 LINK = set(ns["LINKNETS"].values())
 fitted = lambda val: "DNP" not in val
 
 # 1 --- every net goes somewhere
-for b, n in (("A", NA), ("B", NB)):
-    other = NB if b == "A" else NA
-    for net, pins in n.items():
-        refs = {r for r, _ in pins}
-        if len(pins) < 2 or (net in LINK and len(refs) == 1 and net not in other):
-            say("FAIL", "net has a single pin", "board %s net %s: %s" % (b, net, pins))
-    for net in LINK:
-        if len({r for r, _ in n.get(net, [])}) < 2:
-            say("FAIL", "link wire unused on one side", "board %s net %s" % (b, net))
+for net, pins in NA.items():
+    if len(pins) < 2:
+        say("FAIL", "net has a single pin", "net %s: %s" % (net, pins))
 if not fails:
-    say("PASS", "every net has at least two pins; every link wire is used on both boards", "%d + %d nets" % (len(NA), len(NB)))
+    say("PASS", "every net has at least two pins", "%d nets" % len(NA))
 
 # 2 --- stated package rules, applied to the whole parts list
 RULES = {  # rule -> (predicate on footprint name, does this revision claim the rule?)
@@ -150,14 +144,15 @@ for sym, fp, ref, val, pn in parts("A"):
 for net, need in NEED.items():
     say("PASS" if have[net] >= need else "FAIL", "datasheet minimum capacitance on %s" % net, "%.2f uF fitted, %.2f uF required" % (have[net], need))
 
-# 13 --- board A is the whole probe: nothing on A may depend on the optional board B
-DRIVER = {"PMID": "U5", "IR_K": "Q3", "TRIG_OUT": "U1", "GND": "U5"}
+# 13 --- the wired test output (J2) is driven from this board, and the IR LEDs are the four asked for
+DRIVER = {"PMID": "U5", "PROBE_OD": "Q4", "TRIG_OUT": "U1", "GND": "U5"}
 for net in sorted(LINK):
     refs = {r for r, _ in NA.get(net, [])}
-    say("PASS" if DRIVER.get(net) in refs else "FAIL", "link net is driven from board A, so A works with B absent",
-        "%s driven by %s on A" % (net, DRIVER.get(net)))
-ics_b = sorted(ref for sym, fp, ref, val, pn in parts("B") if ref[0] == "U" or val == "CELL")
-say("FAIL" if ics_b else "PASS", "board B holds no IC, regulator or cell connection", ", ".join(ics_b) or "LEDs, passives, one FET, connectors only")
+    say("PASS" if DRIVER.get(net) in refs and "J2" in refs else "FAIL", "each pin of the wired test output J2 has a driver on the board",
+        "%s driven by %s" % (net, DRIVER.get(net)))
+irs = sorted((ref, fp.split(":")[-1]) for sym, fp, ref, val, pn in parts("A") if val.startswith("IR940"))
+say("PASS" if len(irs) == 4 and len({f for _, f in irs}) == 1 else "FAIL", "four IR LEDs, all the same wide-angle part",
+    ", ".join("%s %s" % x for x in irs))
 cell_on = [b for b in BOARDS for sym, fp, ref, val, pn in parts(b) if val == "CELL"]
 say("PASS" if cell_on == ["A"] else "FAIL", "the cell connects to board A only", "cell pads on: %s" % cell_on)
 
@@ -179,7 +174,7 @@ for b in BOARDS:
             say("PASS" if RATING[val] >= v * 1.2 else "FAIL", "FET drain rating covers its net with 20 % margin",
                 "board %s %s %s: rated %g V, net %s sees %g V (%s)" % (b, ref, val, RATING[val], pn["3"], v, why))
 stale = []
-for n in ("probe_sensor_A", "probe_power_B"):
+for n in ("probe_sensor_A",):
     f = os.path.join(ROOT, n, n + ".kicad_sch")
     if os.path.exists(f) and SRC.startswith(HERE):
         s = open(f, encoding="utf-8").read()
@@ -226,7 +221,7 @@ if os.path.exists(mech) and SRC.startswith(HERE):
     lay = open(os.path.join(HERE, "layout.py"), encoding="utf-8").read()
     ln = {}
     exec(lay[lay.index("OUT_A = "):lay.index("BGA_VIAS")], ln)
-    for bname, out_key, place_key, sx in (("A", "OUT_A", "PLACE_A", 1), ("B", "OUT_B", "PLACE_B", -1)):
+    for bname, out_key, place_key, sx in (("A", "OUT_A", "PLACE_A", 1),):
         ends = {(pt[0], pt[1]) for e in ln[out_key] for pt in (e[-2], e[-1])}
         miss = [v for v in m[bname]["vertices"] if not any(abs(sx * v[0] - a) < 0.02 and abs(v[1] - c) < 0.02 for a, c in ends)]
         holes = [ln[place_key][h][:2] for h in ln[place_key] if h.startswith("H")]
@@ -236,9 +231,14 @@ if os.path.exists(mech) and SRC.startswith(HERE):
                                                                    "; not matched: %s %s" % (miss, hmiss) if miss or hmiss else ""))
     off = [max(abs(ln["PLACE_A"][u][0] - s[0]), abs(ln["PLACE_A"][u][1] - s[1])) for u, s in zip(("U2", "U3"), m["A"]["sensors"])]
     say("PASS" if max(off) <= 0.1 else "FAIL", "magnetometers sit on the model's sensor positions within 0.1 mm", "offsets %.2f and %.2f mm" % tuple(off))
+    pl = ln["PLACE_A"]
+    face = {d: ("front" if pl[d][3] == ln["F"] else "back") for d in ("D3", "D4", "D5", "D6")}
+    ok = sorted(face.values()) == ["back", "back", "front", "front"] and all(abs(abs(pl[d][0]) - 9.9) < 0.3 and pl[d][1] < 36 for d in face)
+    say("PASS" if ok else "FAIL", "IR LEDs: two on the front and two on the back, at the lower outer edges",
+        ", ".join("%s %s (%.1f, %.1f)" % (d, face[d], pl[d][0], pl[d][1]) for d in sorted(face)))
 
 # 10 --- rule-check results quoted in the docs come from the files, not from memory
-for b, name in (("A", "probe_sensor_A"), ("B", "probe_power_B")):
+for b, name in (("A", "probe_sensor_A"),):
     p = os.path.join(ROOT, name, "drc.json")
     if os.path.exists(p) and SRC.startswith(HERE):
         d = json.load(open(p))
@@ -258,11 +258,11 @@ if os.path.exists(ko) and SRC.startswith(HERE):
     if "under_screws" in k:
         say("FAIL" if k["under_screws"] else "PASS", "no pad within %.1f mm of a %.1f mm screw head or standoff" % (k["screw_margin_mm"], 2 * k["screw_head_mm"]),
             "; ".join("board %s %s pad %s: %s" % (x["board"], x["ref"], x["pad"], ("%.2f mm under the head" % -x["gap_mm"]) if x["gap_mm"] < 0
-                      else ("only %.2f mm clear" % x["gap_mm"])) for x in k["under_screws"]) or "all pads clear on both boards")
+                      else ("only %.2f mm clear" % x["gap_mm"])) for x in k["under_screws"]) or "all pads clear")
     if "copper_under_screws" in k:
         say("FAIL" if k["copper_under_screws"] else "PASS", "only GND copper under a screw head or standoff on an outer layer (vias included)",
             "; ".join(sorted({"board %s %s %s: %.2f mm under" % (x["board"], x["net"], x["what"], -x["gap_mm"]) for x in k["copper_under_screws"]}))
-            or "no signal track or via under any head on either board")
+            or "no signal track or via under any head")
 
 # 11 --- assembly BOM: the description of each line must be the same kind of part as its footprint
 bom = os.path.join(ROOT, "panel", "jlcpcb", "probe_panel_bom.csv")
@@ -279,7 +279,7 @@ if os.path.exists(bom) and SRC.startswith(HERE):
 print("\n".join("%-4s %s -- %s" % o for o in out))
 print("FAIL %d  WARN %d" % (fails, warns))
 if SRC.startswith(HERE):
-    md = ["# Logic checks - rev 0.4.1", "", "Generated by `hardware/tools/checks.py` from the netlist. These are the checks a schematic or board rule check",
+    md = ["# Logic checks - rev 0.5", "", "Generated by `hardware/tools/checks.py` from the netlist. These are the checks a schematic or board rule check",
           "cannot do: whether the design agrees with its own stated rules.", "", "| Result | Rule | Detail |", "|---|---|---|"]
     md += ["| %s | %s | %s |" % o for o in out]
     md += ["", "FAIL %d, WARN %d." % (fails, warns), ""]

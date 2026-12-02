@@ -1,28 +1,45 @@
-# Design notes - rev 0.4.1
+# Design notes - rev 0.5
 
-Board A drops onto the front standoffs of `probe mule v201` and is the whole probe. Board B is an optional
-back board. Both are **6-layer, 0.8 mm** (signals / ground / signals / signals / ground / signals).
-Rev 0.4 follows the discussion of 2026-11-30; [feedback-review.md](feedback-review.md) lists every point and
-what was done with it, and [limitations.md](limitations.md) says what this design can be trusted for.
+One board. It drops onto the front standoffs of `probe mule v201` and is the whole probe: **6-layer, 0.8 mm**
+(signals / ground / signals / signals / ground / signals), 23.5 x 20.3 mm with the lower tab.
+[feedback-review.md](feedback-review.md) lists every review point and what was done with it, and
+[limitations.md](limitations.md) says what this design can be trusted for.
 
-Status: both boards fully routed (0 unconnected), schematic and board match, electrical rule check clean. The
-remaining rule-check items and the design-logic checks are listed in [logic-checks.md](logic-checks.md), which is
+Status: fully routed (0 unconnected), schematic and board match, electrical rule check clean. The remaining
+rule-check items and the design-logic checks are listed in [logic-checks.md](logic-checks.md), which is
 generated from the files. Nothing has been built.
 
-| Board | Position | Size | Carries |
-|---|---|---|---|
-| **A** | front, -Y side | 23.5 x 20.3 mm with the lower tab | MSPM0G3519 MCU, 2x MLX90394, LIS2DW12, BQ25155 charger / power path, TPS7A02 regulator, USB-C (charge only), cell pads, status LEDs, 4 IR LEDs, zero button, Tag-Connect pads |
-| **B** (optional) | back, +Y side | 23.5 x 17.8 mm | 2 rear-facing IR LEDs, open-drain test output |
+It carries: MSPM0G3519 MCU, 2x MLX90394, LIS2DW12, BQ25155 charger / power path, TPS7A02 regulator, USB-C
+(charge only), cell pads, two status LEDs, four IR LEDs, zero button, Tag-Connect pads, and a wired test output.
+
+## What changed in rev 0.5 (shopkeeper's answers of 2026-12-02)
+
+- **The rear board is gone.** Its files are in `hardware/archive/rev0.4.1-board-B/`.
+- **Four wide-angle IR LEDs** (Everlight IR19-21C/TR8, 0603, 940 nm) at the left and right edges, 9.9 mm from the
+  centre line and just above the lower screws: D3 and D4 on the front, D5 and D6 directly behind them on the
+  back. They replace the two at the top edge and the two side-firing parts. "Lower outer edge" was read as this
+  position; it is the lowest place on the outer edges that is not under a screw head.
+- **The wired test output is on this board** (J2, four holes): Q4 and R26 give an open-drain output rated 30 V.
+- **The gold wordmark is in the fabrication files**: letter-shaped solder-mask openings over ground copper on the
+  front of the tab (`hardware/tools/wordmark.py`). Order **black solder mask and ENIG finish**. The letters are
+  1.15 mm tall and sit above z = 28.05 mm, because the body's bottom ring hides the board below z = 28.0. They
+  start 1.75 mm left of centre and run right: one via has to stay on the tab and sits to their left.
+- Firmware is unchanged (0.4.1); the MCU pin map is the same.
+
+How the layout was made: the rev 0.4.1 tracks were kept wherever a net did not change, the changed nets were
+autorouted, the SWCLK tracks were put back from rev 0.4.1 (the router could not lay that net), and the tab was
+edited by hand to clear the front copper (`hardware/tools/tab_edit.py`). `layout.py` alone does not reproduce
+this board.
 
 "Outer face" = KiCad F.Cu (faces away from the probe). "Inner face" = B.Cu (faces the mechanism).
-Board coordinates: KiCad (100 + u, 137 - v) mm, where u/v are the Fusion X/Z of the probe (board B uses u = -X).
+Board coordinates: KiCad (100 + u, 137 - v) mm, where u/v are the Fusion X/Z of the probe.
 
 ## Power
 
 ```
-USB-C VBUS --> BQ25155 IN            BAT <--> cell pads J4 (board A)
+USB-C VBUS --> BQ25155 IN            BAT <--> cell pads J4
                BQ25155 PMID --+--> TPS7A02 --> VDD 1.8 V  (MCU, accelerometer, charger I2C pull-ups)
-                              +--> status LEDs, IR LEDs (both boards)
+                              +--> status LEDs, IR LEDs, J2 pin 1
                BQ25155 LS/LDO ---> MAG_PWR 1.8 V (both magnetometers and their pull-ups), switched over I2C
                BQ25155 VDD ------> R21, not fitted --> VDD   (option: run the MCU from this rail instead of the TPS7A02)
 ```
@@ -47,32 +64,29 @@ USB-C VBUS --> BQ25155 IN            BAT <--> cell pads J4 (board A)
 - **Status LEDs are driven straight from MCU pins**: PMID -> LED -> 10k -> pin. Blue and white were chosen because
   the LED must stay dark with its cathode held near 1.8 V. See the LED rows in [logic-checks.md](logic-checks.md):
   firmware should leave the pin open (not driven high) when the LED is off, and a red LED would not turn off.
-- **One FET for every IR LED.** It is on board A; the cathode line crosses the link to board B's two LEDs.
-- **IR LEDs on board A:** D3 and D4 face forward on the outer face (top edge). D5 and D6 are right-angle parts
-  on the inner face that fire out of the left and right edges. Shopkeeper asked for LEDs "front AND back of
-  the pcb at the edges"; an LED on the inner face that pointed backward would look straight into the probe
-  body, so the inner-face pair fires sideways instead. Coverage is not measured; by geometry the gap is the
-  wedge directly behind the probe, which board B's two LEDs fill if it is fitted.
-- **IR current.** Six LEDs at about 80 mA each is close to 0.5 A, which is 13 times the cell's capacity per
-  hour. The LEDs must only be pulsed. The 22 uF capacitors carry short pulses (see the logic checks).
-- **Cell pads J4 on board A** (B- square pad, B+ round pad, both marked). The cell negative goes through R23
+- **One FET (Q3) for all four IR LEDs**, each with its own 33R resistor.
+- **IR LEDs:** two on the front and two on the back, at the left and right edges (see above). The front pair
+  looks away from the probe. The back pair looks past the body: the board overhangs the flat it is mounted on
+  by about 3 mm each side, and the LEDs sit in that overhang. How much of their light the body blocks is not
+  measured; test 5.4 covers it.
+- **IR current.** Four LEDs at about 80 mA each is about 0.32 A, nine times the cell's capacity per hour. The
+  LEDs must only be pulsed. The 22 uF capacitors carry short pulses (see [simulation.md](simulation.md)).
+- **Cell pads J4** (B- square pad, B+ round pad, both marked). The cell negative goes through R23
   (0R) to ground. U7, R22 and C18 are an XB6042 protector that is **not fitted**: to use it, fit those three
   and remove R23. Fitted, it adds about 1.5 uA (k1's figure), more than twice the whole sleep budget.
-- **No status LED on board B**, no charge LED. Charge state is read from the BQ25155.
+- **No charge LED.** Charge state is read from the BQ25155.
 - **Accelerometer on SPI** on the always-on rail. It moved to the inner face to make room. R14 (100k pull-down on
   its interrupt line) is not fitted.
 - **No SOT packages.** Chip-scale parts are accepted in this revision (BQ25155, 0.4 mm pitch, 20 balls).
-- **Kept clear behind the sensors:** the outer face of board A has no parts within 2 mm of the centre line below
+- **Kept clear behind the sensors:** the outer face has no parts within 2 mm of the centre line below
   the MCU, as shopkeeper asked (room for a mu-metal patch). This is now checked by a script.
 
-## Link to the optional board B (J2 on A, J1 on B)
+## Wired test output (J2)
 
-1x4 holes on 1.27 mm pitch: 1 PMID, 2 IR_K (IR LED cathodes), 3 TRIG_OUT, 4 GND.
+1x4 holes on 1.27 mm pitch, left bare for wires: 1 PMID, 2 open-drain output, 3 TRIG_OUT (1.8 V logic), 4 GND.
 
-Board A drives every one of these, so it works with nothing connected. The holes take four thin wires. In
-`probe mule v201` the body behind J2 is solid, so a straight pin header from board to board does not fit; the
-wires have to run through the window in the body. k1's preferred link (a flex with DF40 connectors) is not
-designed here; see [limitations.md](limitations.md).
+Pin 2 is the drain of Q4 (CSD17381F4, 30 V). It pulls to ground while the probe is touching; R26 holds the gate
+low when the MCU is off. It is there for bench and machine tests before a receiver exists.
 
 ## Fit to `probe mule v201`
 
@@ -80,13 +94,12 @@ designed here; see [limitations.md](limitations.md).
   `checks.py` (`hardware/tools/mech_v201.json` holds the numbers). The lower tab is 0.75 mm shorter than in rev 0.3.
 - Standoffs hold the inner face 5 mm off the body. The cell in the model sits 2.4 mm behind the inner face on
   the USB side; the tallest inner-face part there is 1 mm.
-- Board B is hidden in the model, which shows a printed battery shell in its place. Placed in the model, board B
-  overlaps that shell across its whole area, so the two cannot be fitted together as drawn
-  ([board-b-decision.md](board-b-decision.md)).
-- Board A placed in the model touches nothing but its standoffs. Screw heads and standoffs are 3.5 mm across;
-  `checks.py` tests every pad, and every outer-layer signal track and via, against them. Rev 0.4 failed that
-  test (R24 and one via under the lower-left head); rev 0.4.1 moved them.
-- After any change to board A, export it and place it in the Fusion model again. The outline, hole and sensor
+- The board placed in the model touches nothing but its standoffs. Screw heads and standoffs are 3.5 mm across;
+  `checks.py` tests every pad, and every outer-layer signal track and via, against them. One ground track on
+  the inner face runs under the lower-left standoff, which the rule allows.
+- The body's bottom ring stands 0.3 mm in front of the tab and reaches z = 28.0 mm. Anything meant to be seen
+  on the tab has to be above that.
+- After any change to the board, export it and place it in the Fusion model again. The outline, hole and sensor
   checks passed on rev 0.4 while R24 sat under a screw.
 
 ## MCU pin map (VQFN-32)
@@ -113,12 +126,11 @@ bootloader's invoke pin, so the firmware does not use the button to wake from SH
 
 ## Rules used
 
-Board A: 0.127 mm tracks, 0.1 mm clearance, 0.45 / 0.3 mm vias. Board B: 0.15 mm tracks and clearance, 0.5 / 0.3 mm
-vias. Copper to edge 0.2 mm. **One via-in-pad**: BQ25155 ball D3 (/LP) is an inner ball, reached by a 0.3 mm pad /
+0.127 mm tracks, 0.1 mm clearance, 0.45 / 0.3 mm vias. Copper to edge 0.25 mm. **One via-in-pad**: BQ25155 ball D3 (/LP) is an inner ball, reached by a 0.3 mm pad /
 0.15 mm drill via in the pad.
 
 ## Rebuilding
 
-`hardware/tools/`: `mklib.py` -> `draw_sch.py A|B --install` -> create the board from the schematic -> `layout.py`
--> `route.py` -> `post.py zones` -> `marks.py` -> `keepout.py` -> `export.sh` -> `panel.py` + `export_panel.py`
+`hardware/tools/`: `mklib.py` -> `draw_sch.py A --install` -> create the board from the schematic -> `layout.py`
+-> `route.py` -> `tab_edit.py` -> `wordmark.py` -> `post.py zones` -> `marks.py` -> `keepout.py` -> `export.sh` -> `panel.py` + `export_panel.py`
 -> `checks.py` -> `mech_dxf.py` -> `silk_mockup.py`.

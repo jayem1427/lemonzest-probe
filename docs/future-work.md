@@ -2,37 +2,18 @@
 
 ## Next steps, in order
 
-1. **Rev 0.5 of board A**, from shopkeeper's answers of 2026-12-02:
-   - remove board B and the four link holes;
-   - four wide-angle IR LEDs at the lower outer edges, two on the front and two on the back, replacing the two
-     at the top edge and the two side-firing ones;
-   - decide where the wired test output goes (on board A, or dropped);
-   - put the gold wordmark into the fabrication files (bare copper under a solder-mask opening; order with
-     black mask and ENIG finish), placed where the body's bottom ring does not hide it;
-   - then the usual checks, the fit check in the Fusion model, and new renders.
+1. ~~Rev 0.5 of the board~~ **Done 2026-12-02**: one board, four wide-angle IR LEDs front and back, wired test
+   output on the board, gold wordmark in the fabrication files ([design-notes.md](design-notes.md)).
 2. **Bench set of evaluation boards** running the firmware (MCU LaunchPad, charger module, two magnetometer
    breakouts, accelerometer breakout). It tests what simulation cannot: register use, pin functions, real noise.
 3. **Off-the-shelf IR receiver** on the bench with that set ([../receiver/README.md](../receiver/README.md)), and
    settle the code format.
 4. **Board review by a person** who lays out boards for a living ([limitations.md](limitations.md)).
-5. **New JLCPCB quote** for rev 0.5. The $300 quote on file is rev 0.1.
+5. **New JLCPCB quote** for rev 0.5 (black solder mask, ENIG). The $300 quote on file is rev 0.1.
 6. **Order boards**, then follow [test-plan.md](test-plan.md).
 7. **Custom receiver board**, once the off-the-shelf one has shown what it needs to be.
 
 Also open: a license.
-
-## The board-to-board connection
-
-Rev 0.4 uses four soldered wires because nothing better could be designed with confidence. What k1 proposed,
-for whoever takes it on:
-
-- **A flex with DF40 connectors**: DF40C-10DS on each board, a small flex with two DF40C-10DP, a screw beside each
-  connector. JLCPCB makes the flex but not 4-to-6-layer rigid-flex.
-- **Vertical flat-cable connectors facing each other** across the body window with a short stiffened flex and no
-  bend.
-- **Real rigid-flex** from another fab, with a slot in the body so no connector has to be threaded through.
-
-Shopkeeper's constraints for any of them: it runs inside the body, and JLCPCB assembles everything.
 
 ## From the reviews, not yet done
 

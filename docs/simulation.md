@@ -63,14 +63,14 @@ and 17 us off) with the cell connected.
 
 | Case | Lowest supply |
 |---|---|
-| Board A alone (4 LEDs), 3.7 V cell, cell resistance 0.5 to 3 ohm | 3.41 to 3.63 V |
-| Board A alone, cell at the 3.4 V low-battery level | 3.15 to 3.34 V |
-| With board B (6 LEDs), 3.4 V cell, 3 ohm, capacitors at 40 % of nominal | 3.05 V (worst case tried) |
+| Rev 0.5 (4 LEDs), 3.7 V cell, cell resistance 0.5 to 3 ohm | 3.41 to 3.63 V |
+| Rev 0.5, cell at the 3.4 V low-battery level | 3.15 to 3.34 V |
+| Six LEDs (rev 0.4 with its rear board, no longer built), 3.4 V cell, 3 ohm, capacitors at 40 % | 3.05 V |
 
 What this means:
 
 - The regulator for the MCU needs about 2 V, so the MCU supply is not at risk in any case tried.
-- The BQ25155 disconnects the cell below 3.0 V by default (datasheet; no delay is given). Board A alone on a
+- The BQ25155 disconnects the cell below 3.0 V by default (datasheet; no delay is given). The board on a
   3.4 V cell dips to 3.16 V in the worst case tried, so there is margin, but not much. The firmware could lower
   the cut-off to 2.8 V.
 - The firmware should not read the battery voltage during or just after an IR code, or it will report a low

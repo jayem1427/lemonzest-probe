@@ -1,6 +1,5 @@
-"""Branded silkscreen MOCK-UP: copies both boards to ROOT/mockup, adds wordmark / tagline / revision / logo
-artwork on the outer-face silkscreen and renders them. The production boards are not touched.
-Run with KiCad's Python (needs Pillow, which ships with it)."""
+"""Render copy of board A: copies it to ROOT/mockup, sets black solder mask and ENIG finish in the stack-up,
+renders both faces and exports the detailed STEP. Artwork is not added here; the production board carries it."""
 import os, shutil, subprocess, uuid
 from PIL import Image, ImageDraw, ImageFont
 
@@ -9,7 +8,7 @@ CLI = r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 OUT = os.path.join(ROOT, "mockup")
 FONT = os.path.join(OUT, "assets", "OpenCherry-Regular.otf")
 PX = 0.025            # mm per artwork pixel
-REV = "REV 0.4.1"
+REV = "REV 0.5"
 
 
 def text_bitmap(s, cap_mm, tracking=-0.06):
@@ -56,20 +55,9 @@ def rects(img, cx_u, cy_v, layer="F.SilkS", rot90=False):
 
 GOLD = ("F.Cu", "F.Mask")      # exposed, ENIG-plated copper
 SILK = ("F.SilkS",)
-ART = {
-    "probe_sensor_A": [  # (kind, text, cap height mm, u, v, rot90, layers)
-        ("text", "lemonzest", 1.8, 0.0, 28.05, False, GOLD),
-        ("text", "SENSOR", 0.7, 0.25, 34.6, False, SILK),
-        ("text", REV, 0.7, 0.25, 33.4, False, SILK),
-    ],
-    "probe_power_B": [
-        ("text", "WIRELESS", 0.8, -4.6, 31.6, False, SILK),
-        ("text", "TOUCH PROBE", 0.8, -4.0, 30.45, False, SILK),
-        ("text", REV, 0.8, 6.4, 33.0, True, SILK),
-    ],
-}
+ART = {"probe_sensor_A": []}   # the wordmark is in the production board (tools/wordmark.py); nothing is added here
 SIX = [("F.Cu", 0.035), ("prepreg", 0.1), ("In1.Cu", 0.0175), ("core", 0.15), ("In2.Cu", 0.0175), ("prepreg", 0.13), ("In3.Cu", 0.0175), ("core", 0.15), ("In4.Cu", 0.0175), ("prepreg", 0.1), ("B.Cu", 0.035)]
-STACK = {"probe_sensor_A": SIX, "probe_power_B": SIX}
+STACK = {"probe_sensor_A": SIX}
 
 
 def stackup(name):

@@ -30,8 +30,7 @@ and says what was done so that a person can take over any part of the work.
 - **It reads datasheets selectively.** It looks up the figures it knows to look for. It missed that a ball it
   planned to use did not exist on the BQ25155 until it re-read the pin table, and it shipped a transistor symbol
   carrying another part's description for two revisions.
-- **Footprints for unusual parts are drawn from the datasheet by script** (BQ25155, MLX90394, the FemtoFET), and
-  the side-firing LED uses KiCad's Kingbright KPA-3010 footprint for an APA3010 part. None has been checked
+- **Footprints for unusual parts are drawn from the datasheet by script** (BQ25155, MLX90394, the FemtoFET). None has been checked
   against a physical part or the maker's land-pattern file.
 - **Capacitor values are nominal.** Small ceramic capacitors lose much of their capacitance with DC bias. The
   design uses 6.3 V parts on 4 to 5 V nets; the logic checks now flag every such part, but the real values have

@@ -395,7 +395,7 @@ def sensor(S, ref, n, cx, cy, cap):
 
 def draw_A():
     S = Sheet("A")
-    S.text("LemonZest touch probe - BOARD A rev 0.4 (front): the whole probe - sensors, MCU, charger, cell pads, IR", 20, 16, 3)
+    S.text("LemonZest touch probe - BOARD A rev 0.5 (front): the whole probe - sensors, MCU, charger, cell pads, IR", 20, 16, 3)
     # ---------------- MCU
     S.text("MCU  MSPM0G3519 (VQFN-32; G3507 fits too), 1.8 V, SWD", 150, 36)
     S.place("U1", 215.9, 88.9)
@@ -500,10 +500,12 @@ def draw_A():
     S.wire(sh, g1)
     S.pwr(g1, "GND")
     # ---------------- link, mechanical, flags
-    S.text("SIDE-FIRING IR  D5 left edge, D6 right edge", 362, 186)
+    S.text("IR, INNER FACE  D5 lower left, D6 lower right", 362, 186)
     ir_block(S, 375.92, 196.85, "D5", "D6", "R24", "R25")
-    S.text("LINK TO OPTIONAL BOARD B (4 wires)", 362, 250)
+    S.text("WIRED TEST OUTPUT  J2: 1 PMID, 2 open drain, 3 logic 1.8 V, 4 GND", 362, 250)
     link(S, "J2", 401.32, 266.7)
+    dq = fet_low(S, "Q4", 320.04, 266.7, "TRIG_OUT", "R26")
+    S.lbl(dq, "PROBE_OD", stub=5.08)
     # ---------------- cell
     S.text("CELL PADS  J4.1 = B-, J4.2 = B+.  R23 bypasses the", 95, 36)
     S.text("unfitted protector U7 (fit U7 R22 C18, remove R23)", 95, 41)
