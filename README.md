@@ -1,8 +1,9 @@
 # LemonZest touch probe
 
 The LemonZest wireless touch probe is being designed in the miniMonster automation Discord
-(`#lemonzest-probing-and-tool-setting`). This repo is for the whole system. Today it holds the electronics:
-the circuit boards, their firmware, the documentation and the plan for proving them out. The probe mechanics
+(`#lemonzest-probing-and-tool-setting`). This repo is for the whole system. Today it holds the electronics
+(circuit boards and firmware), simulations of the sensing and the supply, the plan for the IR receiver, the
+documentation and the test plan. The probe mechanics
 are shopkeeper's design (`probe mule v201`); the CAD for them is not in this repo.
 
 ![The probe: front, USB side, back](docs/images/probe_overview_rev041.png)
@@ -14,6 +15,14 @@ not photographs; nothing has been built. The visible model shows no cover over t
 | Body, front | Body, from below |
 |---|---|
 | ![Body front](docs/images/probe_body_front_rev041.png) | ![Body from below](docs/images/probe_body_low_rev041.png) |
+
+## How it triggers
+
+![Mechanism animation](docs/images/mechanism.gif)
+
+A touch tips the stylus carrier, the carrier lifts a piston, and a magnet in the piston moves between two
+sensors on the board. The picture is drawn from a section of the model and a computed field; the motion is
+exaggerated. More in [docs/how-it-works.md](docs/how-it-works.md) and [docs/simulation.md](docs/simulation.md).
 
 **Status: rev 0.4.1, untested design.** No board has been made or powered. Firmware 0.4.0 exists and passes a
 simulated run, but has never run on hardware. Rev 0.4.1 moves one resistor (R24) and one via on board A out
@@ -72,9 +81,10 @@ No miniMonster logo appears on these open-source boards - the mM mark is shopkee
 | `hardware/tools/` | Scripts that generate the schematics, placement, routing, outputs and checks. `gen_sch.py` is the netlist. |
 | `hardware/archive/` | Schematics of the nRF52840 variant drawn during the first review. |
 | `firmware/rev0.4-mspm0/` | Rev 0.4 firmware (C, MSPM0G3519) with a simulated-board test. Never run on hardware. |
-| `firmware/rev0.1-stm32/` | Rev 0.1 firmware, for reference only. |
+| `sim/` | Simulations: magnet field at the sensors, supply during the IR codes. |
+| `receiver/` | Plan for the IR receiver: off-the-shelf first, then a custom board. Nothing drawn yet. |
 | `cad/` | STEP models of both boards and how they sit in the probe. |
-| `docs/` | Design notes, review comparison, limitations, logic checks, checklist, test plan, flashing, future work. |
+| `docs/` | How it works, simulation, design notes, reviews, limitations, logic checks, checklist, test plan, flashing, next steps. |
 
 ## The two boards
 
@@ -120,18 +130,19 @@ The header pins drawn in the link holes are not fitted.
 
 ## Read next
 
-1. [docs/limitations.md](docs/limitations.md) - what a generated design like this can and cannot be trusted for.
-2. [docs/feedback-review.md](docs/feedback-review.md) - all review rounds and what each revision did with them.
-3. [docs/design-notes.md](docs/design-notes.md) - power tree, decisions, pin map, board link.
-4. [docs/logic-checks.md](docs/logic-checks.md) - generated checks of the design against its own rules.
-5. [docs/pre-order-checklist.md](docs/pre-order-checklist.md) - what must be verified before fabrication.
-6. [docs/how-it-works.md](docs/how-it-works.md) - how the probe triggers and what limits its accuracy.
-7. [docs/flashing.md](docs/flashing.md) and [firmware/rev0.4-mspm0/](firmware/rev0.4-mspm0/README.md) - firmware, how it was checked, programming over SWD.
-8. [docs/setup-and-use.md](docs/setup-and-use.md) - assembly, battery, wiring to the machine (written for rev 0.1).
-9. [docs/test-plan.md](docs/test-plan.md) - bring-up and measurement plan (written for rev 0.1).
-10. [docs/future-work.md](docs/future-work.md) - open items and next revisions.
-    [docs/board-b-decision.md](docs/board-b-decision.md) - the case for keeping board B and the case for dropping it.
-11. [docs/assembly-cost-estimate.md](docs/assembly-cost-estimate.md) - rev 0.1 quote; rev 0.4 not yet quoted.
+1. [docs/how-it-works.md](docs/how-it-works.md) - the mechanism, the animation, and what limits accuracy.
+2. [docs/simulation.md](docs/simulation.md) - what was computed, what it found, and what it cannot tell.
+3. [docs/limitations.md](docs/limitations.md) - what a generated design like this can and cannot be trusted for.
+4. [docs/pre-order-checklist.md](docs/pre-order-checklist.md) - open questions and what must be verified before fabrication.
+5. [docs/future-work.md](docs/future-work.md) - next steps, in order.
+6. [receiver/README.md](receiver/README.md) - the IR receiver plan.
+7. [docs/design-notes.md](docs/design-notes.md) - power tree, decisions, pin map, board link.
+8. [docs/logic-checks.md](docs/logic-checks.md) - generated checks of the design against its own rules.
+9. [docs/board-b-decision.md](docs/board-b-decision.md) - the case for keeping board B and the case for dropping it.
+10. [docs/flashing.md](docs/flashing.md) and [firmware/rev0.4-mspm0/](firmware/rev0.4-mspm0/README.md) - firmware, how it was checked, programming.
+11. [docs/setup-and-use.md](docs/setup-and-use.md) and [docs/test-plan.md](docs/test-plan.md) - assembly, use, bring-up and measurement.
+12. [docs/feedback-review.md](docs/feedback-review.md) - the three review rounds (history).
+13. [docs/assembly-cost-estimate.md](docs/assembly-cost-estimate.md) - rev 0.1 quote; rev 0.4.1 not yet quoted.
 
 ## Credits and license
 

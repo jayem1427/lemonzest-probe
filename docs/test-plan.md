@@ -1,86 +1,86 @@
-# Test plan
+# Test plan - rev 0.4.1
 
-> **Rev 0.4 note.** Written for rev 0.1. For rev 0.4: board A is tested alone first (the cell and charger are on it); the MCU rail is 1.8 V from the TPS7A02; the sensor rail MAG_PWR is the BQ25155 LDO output (on by default, 1.8 V); battery voltage is read from the BQ25155, not a divider; add checks for charge current (10 mA default), sleep current against the 577 nA budget, and status LEDs fully dark when off.
+Targets marked *provisional* are starting points. "Predicted" values come from [simulation.md](simulation.md)
+and are there to be proved wrong. Record every result in `docs/test-log.md` (date, board, firmware commit,
+numbers).
 
-Targets marked *provisional* are starting points to be revised after the first measurements.
-Record every result in `docs/test-log.md` (date, board serial, firmware commit, numbers).
-
-## Stage 0 - before power (bare and assembled boards)
-
-| # | Check | Pass |
-|---|---|---|
-| 0.1 | Bare-board continuity: 3V3, VBAT, VBUS each to GND | No shorts |
-| 0.2 | MLX90393 footprint and pinout against the datasheet | Matches `hardware/lib/ProbeLib.kicad_sym` |
-| 0.3 | Fit check on probe v218: hole positions, tab clears bottom cap, USB plug clears the frame | Boards seat flat on all standoffs |
-| 0.4 | Piston travel: push stylus through the full 2 mm | Nothing on either inner face touches the piston, magnet or spring |
-| 0.5 | Link wires: 8 straight wires, X = -6.6 mm column | Clear of spring through full travel |
-
-## Stage 1 - power (board B alone, bench supply in place of the cell)
+## Stage 0 - before power
 
 | # | Check | Pass |
 |---|---|---|
-| 1.1 | 3.7 V on battery pads: 3V3 rail | 3.25 - 3.35 V |
-| 1.2 | Quiescent current, nothing connected to the link | under 10 uA *provisional* |
-| 1.3 | USB 5 V in: charge current into a 3.7 V source | 19 - 23 mA; orange LED on |
-| 1.4 | Charge termination at 4.2 V | LED off, voltage holds 4.16 - 4.24 V |
-| 1.5 | Over-discharge: ramp supply down | Protection opens at about 2.4 V, recovers on charge |
-| 1.6 | Short 3V3 briefly through 1 ohm | Protection or regulator limits; recovers |
-| 1.7 | NPN output: drive TRIG_OUT high with a 10k pull-up to 5 V on J3 | Output pulls below 0.3 V |
+| 0.1 | Bare board: VBUS, BAT, PMID, VDD, MAG_PWR each to GND | No shorts |
+| 0.2 | Footprints against the parts: MLX90394, BQ25155, MSPM0G3519, TPS7A02, LIS2DW12 | Every item under "Must check" in [pre-order-checklist.md](pre-order-checklist.md) |
+| 0.3 | Fit on `probe mule v201`: holes, tab, USB plug, screw heads | Board seats flat on three standoffs; nothing under a screw head |
+| 0.4 | Push the stylus through its full travel | Nothing on the inner face touches the piston, magnet or spring |
 
-## Stage 2 - bring-up (both boards linked, no mechanism)
+## Stage 1 - power (board A alone, bench supply through 1 ohm in place of the cell, limited to 50 mA)
 
 | # | Check | Pass |
 |---|---|---|
-| 2.1 | USB enumerates in DFU mode with BOOT0 pad held high | Device listed by the host |
-| 2.2 | Flash a blink test | Red and green LEDs on A, green LED on B all controllable |
-| 2.3 | SPI: read MLX90393 status from both sensors, LIS2DH12 WHO_AM_I | Correct IDs |
-| 2.4 | Shared TRIG starts both conversions; both DRDY lines fire | Both within 50 us of each other *provisional* |
-| 2.5 | IR LEDs pulse on both boards (phone camera or IR receiver) | Visible on both faces |
-| 2.6 | VBAT_SENSE reading against a multimeter | Within 2 % |
-| 2.7 | Accelerometer wake from stop mode on a tap | Wakes; sleep current under 15 uA *provisional* |
-| 2.8 | Zero button read | Clean edge, no stuck state |
+| 1.1 | 3.7 V on J4, then plug USB once | Charger leaves ship mode; VDD 1.75 - 1.85 V |
+| 1.2 | MAG_PWR with no firmware | 1.8 V (the charger's default) |
+| 1.3 | Charge current into a 3.7 V source on USB | About 10 mA |
+| 1.4 | Charge termination | Holds 4.16 - 4.24 V |
+| 1.5 | Status LEDs with pins left open, on battery and on USB | Dark; note any glow on USB (expected by the logic checks) |
 
-## Stage 3 - sensing on the bench (boards on the probe, probe in a vee block)
+## Stage 2 - bring-up (board A, no mechanism)
 
-Use a micrometer head or gauge blocks to move the stylus by known amounts.
+| # | Check | Pass |
+|---|---|---|
+| 2.1 | SWD connects through the Tag-Connect pads | MCU identified |
+| 2.2 | Flash firmware 0.4.0 | White LED blinks once at start-up |
+| 2.3 | If it blinks 2, 3 or 4 times | Charger, accelerometer or magnetometers are silent: stop and find out why |
+| 2.4 | Button: short press, 2 s hold | New zero; sleeps |
+| 2.5 | Motion wake | Wakes on a tap; does not wake on the button |
+| 2.6 | Sleep current at the cell | Under 700 nA (budget 577 nA) |
+| 2.7 | IR LEDs during a code (phone camera) | All four light |
+| 2.8 | Scope PMID during the alarm code | Predicted: stays above 3.4 V on a healthy cell. Record the lowest value |
+| 2.9 | Battery reading against a multimeter | Within 2 % |
+
+## Stage 3 - sensing on the bench (board on the probe, probe in a vee block)
+
+Raw sensor values need a debugger on the SWD pads; the firmware has no console. Use a micrometer head or gauge
+blocks to move the stylus by known amounts.
 
 | # | Measurement | Record |
 |---|---|---|
-| 3.1 | Noise floor of (A - B) / (A + B) at each sensor speed setting, stylus free | RMS in counts and equivalent tip motion |
-| 3.2 | Sensitivity: differential signal against tip displacement, 0 - 50 um in 5 um steps, four directions | Counts per um, per direction |
-| 3.3 | Linearity and saturation through the full 2 mm travel | Where each sensor saturates; over-travel alarm point |
-| 3.4 | Reseat error: deflect 0.5 mm and release, 50 times | Spread of the rest reading |
-| 3.5 | Stray field rejection: bring a magnet or a running motor to 50 mm | Change in differential against change in each raw sensor |
-| 3.6 | Temperature: warm the body 10 K with a heat gun | Drift of the rest reading with and without ratio compensation |
+| 3.1 | Field at each sensor at rest | Predicted: about 38 mT on the axis along the probe, of a 50 mT range |
+| 3.2 | Noise of the trigger number, stylus free | RMS in counts. This decides whether the 60 count threshold stands |
+| 3.3 | Trigger number against tip displacement, 0 - 50 um in 5 um steps, four directions and from below | Predicted: about 10 counts per um sideways, 24 per um from below |
+| 3.4 | Through the full travel: where each sensor reaches full scale, and what it reports beyond | Predicted: full scale after about 0.4 mm of magnet lift. **Check the reading does not wrap** |
+| 3.5 | Over-travel alarm point | Predicted: about 0.56 mm sideways at the tip |
+| 3.6 | Reseat error: deflect 0.5 mm and release, 50 times | Spread of the rest reading |
+| 3.7 | Stray field: bring a magnet or a running motor to 50 mm | Change in the difference against change in each sensor |
+| 3.8 | Temperature: warm the body 10 K | Drift of the rest reading |
 
-Decide the trigger threshold from 3.1 and 3.4: at least 6 x noise RMS and above the reseat spread.
+Set the threshold from 3.2 and 3.6: at least 6 x noise RMS and above the reseat spread.
 
-## Stage 4 - on the machine (wired NPN output into the controller probe input)
+## Stage 4 - on the machine (wired output, see [setup-and-use.md](setup-and-use.md))
 
 | # | Test | Target (*provisional*) |
 |---|---|---|
-| 4.1 | Unidirectional repeatability: 50 touches on a gauge block, one direction, 50 mm/min | 2 sigma under 3 um |
+| 4.1 | 50 touches on a gauge block, one direction, 50 mm/min | 2 sigma under 3 um |
 | 4.2 | Repeat 4.1 in +X, -X, +Y, -Y, -Z | Each under 3 um |
-| 4.3 | Lobing: touch a ring gauge every 15 deg | Pre-travel variation under 10 um before calibration |
-| 4.4 | Speed dependence: 10, 50, 100, 300 mm/min | Trigger point shift per mm/min; pick probing speed |
-| 4.5 | Spindle orientation: repeat 4.1 at four spindle angles | Stylus run-out separated from probe error |
-| 4.6 | Tool change: remove and reload the probe 10 times, re-measure a datum | Reload repeatability |
-| 4.7 | Interference: repeat 4.1 with servos enabled, coolant pump on, spindle neighbour running | No false triggers in 10 minutes idle |
-| 4.8 | Over-travel alarm: jog 1.5 mm past contact slowly | Alarm asserted before 2 mm |
-| 4.9 | Crash recovery: after 4.8, repeat 4.1 | Returns to within 4.1 spread |
+| 4.3 | Touch a ring gauge every 15 deg | Pre-travel variation under 10 um before calibration |
+| 4.4 | Speed: 10, 50, 100, 300 mm/min | Trigger point shift per mm/min |
+| 4.5 | Remove and reload the probe 10 times | Reload repeatability |
+| 4.6 | Servos on, coolant pump on, spindle neighbour running, 10 minutes idle | No false triggers |
+| 4.7 | Jog slowly past contact until the alarm | Alarm before the sensors leave their range |
+| 4.8 | After 4.7, repeat 4.1 | Returns to within the 4.1 spread |
 
-## Stage 5 - battery and wireless
+## Stage 5 - battery and IR
 
 | # | Test | Record |
 |---|---|---|
-| 5.1 | Awake current while probing, and average over a 10-minute probing routine | mA; projected touches per charge |
-| 5.2 | Sleep current in the tool magazine with machine running (vibration) | False wake count per hour |
-| 5.3 | Full charge time from protection cut-off | Minutes |
-| 5.4 | IR link: trigger latency and jitter against the wired output | us; over 360 deg of spindle angle and across the work envelope |
-| 5.5 | IR link in coolant mist and under shop lighting | Missed-trigger count |
+| 5.1 | Awake current, and average over a 10-minute probing routine | mA; touches per charge |
+| 5.2 | False wakes in the tool magazine with the machine running | Count per hour |
+| 5.3 | Cell internal resistance (voltage step under a known load) | Ohms; compare with the 0.5 - 3 ohm assumed |
+| 5.4 | IR to the receiver: delay and spread against the wired output | us; at every spindle angle and across the work envelope |
+| 5.5 | IR in coolant mist and under shop lighting | Missed codes |
 
-## Exit criteria for the test-bed revision
+## Exit criteria
 
 - Stages 0 - 2 all pass.
-- Stage 3 gives a threshold that sits above noise and reseat spread with margin.
+- Stage 3 gives a threshold that sits above noise and reseat spread with margin, and the sensors behave
+  predictably past full scale.
 - Stage 4.1 - 4.2 meet target, or the limiting factor (sensor noise, seat, guidance) is identified with data.

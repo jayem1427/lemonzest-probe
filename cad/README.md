@@ -23,21 +23,9 @@ Notes on the models: the link and output holes appear as pin headers (they are b
 and small-FET bodies are scaled stand-ins. The battery leads are not modelled; they solder into J4 on board A
 (square pad B-, round pad B+).
 
-## Making the Fusion model look like the KiCad render
+## The placed copy
 
-A STEP import shows a flat black board: the solder mask becomes an opaque slab and the tracks disappear under it.
-Two things fix that, and both are applied in `probe v218`:
-
-The copy of `probe v218` on file still holds the rev 0.2 boards with decals. The rev 0.4.1 boards are placed in a copy of
-`probe mule v201` as the detailed models (black mask, copper and legend as geometry, no decals needed); the
-picture below is that copy. Board B is hidden there because it overlaps the printed battery shell.
-
-- **Decals.** `hardware/mockup/decal/*.png` are board-only KiCad renders cropped exactly to each board outline
-  (`hardware/tools/decal_img.py`). Each is applied as a decal on the matching face of the bare-board body, sized
-  to the board (23.5 x 21.04 mm for A, 23.5 x 17.79 mm for B; mirror the image on the inner face, and turn off
-  "chain faces" or it wraps round the edges). The copper, pad, via, legend and mask bodies are then hidden so the
-  decal shows; the 3D components stay.
-- **Materials**, for when the decals are off: gold on the pads and wordmark, dark bronze on the tracks, mask
-  hidden, black board core.
+The rev 0.4.1 boards are placed in a copy of `probe mule v201` as the detailed models (black mask, copper and
+legend as geometry). Board B is hidden there because it overlaps the printed battery shell.
 
 ![Board A on the probe](../docs/images/fusion_assembly_rev041.png)

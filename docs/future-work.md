@@ -1,16 +1,27 @@
-# Future work
+# Next steps and future work
 
-## Before the first build
+## Next steps, in order
 
-- Get answers to the five questions at the top of [pre-order-checklist.md](pre-order-checklist.md).
-- Have someone who lays out boards for a living review board A, or redo it from the netlist and the DXF
-  (see [limitations.md](limitations.md)).
-- Run the rev 0.4 firmware on a real board; so far it has only run in simulation (see [flashing.md](flashing.md)).
-- Get a new JLCPCB quote: 6 layers, via-in-pad, two probes per panel, new parts. The $300 quote on file is rev 0.1.
-- Settle board B: it collides with the printed battery shell in `probe mule v201`. Both sides of the argument
-  are in [board-b-decision.md](board-b-decision.md).
-- Decide the board finish and whether the gold wordmark goes into the fabrication files.
-- Choose a license.
+1. **Get the open questions answered** (shopkeeper and k1): the list is at the top of
+   [pre-order-checklist.md](pre-order-checklist.md).
+2. **Look up three datasheet facts the simulations turned up** ([simulation.md](simulation.md)): what the
+   MLX90394 reports past full scale, the BQ25155 cell-undervoltage level and delay, and the LIR1040's internal
+   resistance.
+3. **Decide on the magnet.** The model puts the sensors at 75 % of range at rest and past it after 0.4 mm of
+   lift. A smaller magnet or a larger gap may be wanted before boards are made. This is shopkeeper's call.
+4. **Bench set of evaluation boards** running the firmware (MCU LaunchPad, charger module, two magnetometer
+   breakouts, accelerometer breakout). It tests what simulation cannot: register use, pin functions, sensor
+   noise.
+5. **Off-the-shelf IR receiver** on the bench with that set ([../receiver/README.md](../receiver/README.md)), and
+   settle the code format.
+6. **Board review by a person** who lays out boards for a living, or a redo from the netlist and the DXF
+   ([limitations.md](limitations.md)).
+7. **New JLCPCB quote** for rev 0.4.1. The $300 quote on file is rev 0.1.
+8. **Order boards**, then follow [test-plan.md](test-plan.md).
+9. **Custom receiver board**, once the off-the-shelf one has shown what it needs to be.
+
+Also open: board B ([board-b-decision.md](board-b-decision.md)), the board finish and whether the gold wordmark
+goes into the fabrication files, and a license.
 
 ## The board-to-board connection
 
@@ -27,8 +38,6 @@ Shopkeeper's constraints for any of them: it runs inside the body, and JLCPCB as
 
 ## From the reviews, not yet done
 
-- **Decide whether board B survives.** If the wired output is the only reason to fit it, move the output to
-  board A and drop the board.
 - **BGA MSPM0** (k1, "big big if"): 0.35 mm pitch with NRST, PA1 and PA5 one row in. Left for the shrunk version.
 - **SPI magnetometers.** k1 prefers SPI; the MLX90394 is I2C-only.
 - **Wider power tracks** and a hand-tidied layout around the BQ25155.
@@ -39,7 +48,7 @@ Shopkeeper's constraints for any of them: it runs inside the body, and JLCPCB as
 ## Carried over
 
 - Analog Hall sensor plus comparator for a faster trigger path (Dan Mills).
-- IR receiver board and the code format (ready, hit, alarm, battery low).
 - A charging method for the final probe, which has no room for USB-C (Dan Mills: light, or induction).
 - ESD protection on external connections.
+- A console or a settings path that does not need a rebuild.
 - Shrink to the final size once the test mule proves the concept.

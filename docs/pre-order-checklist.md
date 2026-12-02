@@ -20,6 +20,13 @@ Nothing here has been built. Work through this list before sending files to a fa
 5. **k1: capacitors under bias.** The 22 uF (PMID) and 2.2 uF parts are 6.3 V types on 4 to 5 V nets. Are the
    real values enough for the BQ25155, or should they be 10 V or 16 V parts in a larger case?
 
+6. **Shopkeeper: magnet strength.** By the field model the sensors sit at about 75 % of their +/-50 mT range at
+   rest and pass it after about 0.4 mm of magnet lift ([simulation.md](simulation.md)). Is a smaller magnet or a
+   larger gap possible?
+7. **k1: MLX90394 past full scale.** Does the reading hold at the limit or wrap? The over-travel alarm depends on it.
+8. **k1 and shopkeeper: IR code format.** Burst counts as now, or IrDA bytes? It decides the receiver
+   ([../receiver/README.md](../receiver/README.md)).
+
 ## Fixed in rev 0.4.1
 
 - **R24 on board A was under a screw head** (upper pad 0.33 mm inside the 3.5 mm head of the lower-left screw),

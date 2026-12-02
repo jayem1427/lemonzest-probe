@@ -2,7 +2,6 @@
 
 Firmware 0.4.0 is in [`firmware/rev0.4-mspm0/`](../firmware/rev0.4-mspm0/README.md). It compiles for the
 MSPM0G3519 and passes a run on an emulated CPU with simulated chips, but **it has never run on a real board**.
-The rev 0.1 firmware (`firmware/rev0.1-stm32/`) is for the STM32L412 and will not run on this board.
 
 ## What the firmware does
 
